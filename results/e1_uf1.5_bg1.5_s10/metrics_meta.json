@@ -1,0 +1,10 @@
+{
+  "task_id": "e1_uf1.5_bg1.5_s10",
+  "samples": 4000,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 4000,
+  "created_unix": 1796081891,
+  "missing_metric_keys": []
+}

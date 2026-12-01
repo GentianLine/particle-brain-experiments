@@ -1,0 +1,10 @@
+{
+  "task_id": "d1_ctrl_s7",
+  "samples": 498,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 1751,
+  "created_unix": 1796076706,
+  "missing_metric_keys": []
+}

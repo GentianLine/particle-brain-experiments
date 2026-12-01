@@ -1,0 +1,10 @@
+{
+  "task_id": "a1_s7",
+  "samples": 10000,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 10000,
+  "created_unix": 1796075159,
+  "missing_metric_keys": []
+}

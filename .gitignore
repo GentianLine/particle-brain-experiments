@@ -1,0 +1,7 @@
+# Raw per-frame state data — NEVER commit. This is what overflowed disk (~229 GB).
+# The compact record (metrics.npz + telemetry.csv) is the analysis source of truth.
+state_*.pbz
+
+# Python artifacts
+__pycache__/
+*.pyc

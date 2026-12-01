@@ -1,0 +1,245 @@
+{
+  "verdicts": {
+    "H2_tradeoff_triangle": {
+      "corr_N_G": -0.6566663452298278,
+      "corr_P_G": 0.9278190508877924,
+      "partial_corr_N_P_given_G": 0.9662042824711476,
+      "pass": false,
+      "note": "Pass needs N up with G, P down with G, AND N not fully explained by G alone."
+    },
+    "J1_free_energy_inverted_u": {
+      "N_by_F": [
+        [
+          74.86091197679428,
+          1.254829154564627
+        ],
+        [
+          76.63610538061566,
+          0.40809201024392017
+        ],
+        [
+          76.73274574020901,
+          0.6596521553771496
+        ],
+        [
+          79.53966548895013,
+          1.3257833672783288
+        ],
+        [
+          81.70724094355991,
+          1.331828746319828
+        ],
+        [
+          82.05237112198715,
+          0.5296033089235025
+        ],
+        [
+          82.80109639419042,
+          1.5318284875647072
+        ],
+        [
+          83.87487062969772,
+          0.797152147792987
+        ],
+        [
+          84.88476913454947,
+          1.3511216714292673
+        ],
+        [
+          85.22941268881664,
+          1.719992268897022
+        ],
+        [
+          85.62370505347621,
+          0.8109116607241182
+        ],
+        [
+          86.8686612392209,
+          1.5759826795508427
+        ],
+        [
+          87.6582867544804,
+          1.1559511488785903
+        ],
+        [
+          88.20873067382895,
+          0.7570098600539755
+        ],
+        [
+          89.11093557711706,
+          1.4943327891347924
+        ],
+        [
+          90.39298465900256,
+          1.7478759231977872
+        ],
+        [
+          91.41983431974613,
+          1.5459797522398122
+        ],
+        [
+          91.64016955079619,
+          1.723575074877901
+        ],
+        [
+          92.06230525146525,
+          1.3954389143706931
+        ],
+        [
+          92.86521839202774,
+          1.7707691260358729
+        ]
+      ],
+      "fit": {
+        "a": 0.0018231588269871939,
+        "b": -0.26126066375628243,
+        "c": 10.217940969187993,
+        "r2": 0.34465105364369353,
+        "interior_peak": false,
+        "peak_x": NaN,
+        "is_inverted_u": false
+      },
+      "pass": false,
+      "note": "Pass if N peaks at intermediate F (distinctive vs H1)."
+    },
+    "A2_report_correlates": {
+      "per_seed": [
+        {
+          "seed": 7,
+          "true_r": -0.27049567069333874,
+          "p": 0.022
+        },
+        {
+          "seed": 8,
+          "true_r": 0.16455174715104476,
+          "p": 0.3575
+        },
+        {
+          "seed": 9,
+          "true_r": 0.25506200206592466,
+          "p": 0.041
+        },
+        {
+          "seed": 10,
+          "true_r": 0.023682685633147373,
+          "p": 0.521
+        },
+        {
+          "seed": 11,
+          "true_r": 0.10943608792381081,
+          "p": 0.133
+        }
+      ],
+      "mean_true_r": 0.05644737041611777,
+      "n_significant": 0,
+      "n_seeds": 5,
+      "pass": false,
+      "note": "Pass if a majority of seeds show |corr(h,G)| above the shuffle null at p<0.01 with consistent sign (multi-seed; was single-seed)."
+    },
+    "L0_linear_probe": {
+      "mean_speed_R2": 0.9838891996861933,
+      "momentum_R2": 0.9836972026051051,
+      "entropy_R2": 0.9151491070976794,
+      "pass": true,
+      "note": "Level-0 evidence: is any P-state variable linearly readable from h(t)?"
+    },
+    "L2_latent_dynamics": {
+      "spectral_corr": 0.7420246072993377,
+      "lambda_latent": NaN,
+      "lambda_Pstate": NaN,
+      "pstate_surrogate": null,
+      "lambda_ratio": NaN,
+      "pass": true,
+      "note": "Strongest single test: does latent h(t) share the spectrum / Lyapunov of P? Now uses a structured P-state surrogate + delay-capped Rosenstein on ~4k samples."
+    },
+    "D1_drive_persistence": {
+      "by_disrupt_level": {
+        "0": {
+          "n_runs": 5,
+          "T_reengage_after_damage": 18.460879958367123,
+          "n_damage_events": 445
+        },
+        "1": {
+          "n_runs": 5,
+          "T_reengage_after_damage": 12.273300817876672,
+          "n_damage_events": 455,
+          "T_reengage_after_disruption": 7.683485503875128,
+          "n_disruption_events": 1585
+        },
+        "2": {
+          "n_runs": 5,
+          "T_reengage_after_damage": 19.325079627151016,
+          "n_damage_events": 450,
+          "T_reengage_after_disruption": 16.50477415267132,
+          "n_disruption_events": 979
+        }
+      },
+      "pass": false,
+      "note": "Pass if T_reengage after damage RISES monotonically with disruption level (self-model amplifies drive persistence). Secondary: T_reengage_after_disruption = recovery after the self-model is restored (C8 disrupt flag)."
+    },
+    "A1_report_not_dynamics": {
+      "coupling_control": 0.18395249652772266,
+      "coupling_disrupted": 0.22313570608759195,
+      "behavior_control": 0.06286235119047619,
+      "behavior_disrupted": 0.05192275381850854,
+      "report_degradation": -0.21300721816495782,
+      "behavior_degradation": 0.1740246294450568,
+      "pass": false,
+      "note": "Pass if report-dynamics coupling degrades MORE than behavior (dissociation). If both collapse together the self-model and motor are NOT separable at this complexity \u2014 a valued finding (theory \u00a75.2/\u00a78)."
+    },
+    "A3_overreport_quiet": {
+      "lowG_report_ctrl": 0.2555698245763779,
+      "lowG_report_disrupt": 0.1955161966383457,
+      "highG_report_ctrl": 0.23998616635799408,
+      "highG_report_disrupt": 0.19043550714850427,
+      "inflation_lowG": 0.7650206629926886,
+      "inflation_highG": 0.7935270188216862,
+      "pass": false,
+      "note": "Pass if the disrupted report inflates MORE in quiet (low-G) domains than active ones (asymmetric over-reporting, \u00a78.3). If disruption SILENCES the report instead (under-reporting), this FAILS -> the analog here is loss, not delusional misattribution."
+    },
+    "D2_flexibility_blockage": {
+      "R_intact": 0.8302477988773581,
+      "R_disrupted": 0.7750531894068178,
+      "pass": false,
+      "note": "Pass if behavioural repertoire diversity is HIGHER with an intact self-model after blockage (flexibility); lower when disrupted -> the self-model amplifies flexibility."
+    }
+  },
+  "per_task_status": {
+    "base_s7": "ok",
+    "base_s8": "ok",
+    "base_s9": "ok",
+    "base_s10": "ok",
+    "base_s11": "ok",
+    "d1_ctrl_s7": "ok",
+    "d1_brief_s7": "ok",
+    "d1_persist_s7": "ok",
+    "d1_ctrl_s8": "ok",
+    "d1_brief_s8": "ok",
+    "d1_persist_s8": "ok",
+    "d1_ctrl_s9": "ok",
+    "d1_brief_s9": "ok",
+    "d1_persist_s9": "ok",
+    "d1_ctrl_s10": "ok",
+    "d1_brief_s10": "ok",
+    "d1_persist_s10": "ok",
+    "d1_ctrl_s11": "ok",
+    "d1_brief_s11": "ok",
+    "d1_persist_s11": "ok",
+    "a1_s7": "ok",
+    "a1_s8": "ok",
+    "a1_s9": "ok",
+    "a1_s10": "ok",
+    "a1_s11": "ok",
+    "d2_intact_s7": "ok",
+    "d2_disrupt_s7": "ok",
+    "d2_intact_s8": "ok",
+    "d2_disrupt_s8": "ok",
+    "d2_disrupt_s9": "ok",
+    "d2_intact_s10": "ok",
+    "d2_disrupt_s10": "ok",
+    "d2_intact_s11": "ok",
+    "d2_disrupt_s11": "ok"
+  },
+  "gated": [],
+  "single_substrate_caveat": "All runs are one computation. Positive results are NECESSARY evidence for the structural dynamics; NO result here can establish consciousness (theory \u00a717)."
+}

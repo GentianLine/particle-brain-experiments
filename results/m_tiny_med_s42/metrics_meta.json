@@ -1,0 +1,10 @@
+{
+  "task_id": "m_tiny_med_s42",
+  "samples": 1000,
+  "num_particles": 0,
+  "num_types": 4,
+  "num_brains": 12,
+  "source_states": 1000,
+  "created_unix": 1796082724,
+  "missing_metric_keys": []
+}

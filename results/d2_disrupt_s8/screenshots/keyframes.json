@@ -1,0 +1,12 @@
+{
+  "dir": "screenshots",
+  "frames": [
+    0,
+    12500,
+    25000,
+    37500,
+    49999
+  ],
+  "naming": "frame_%06d.png",
+  "size_px": 900
+}
