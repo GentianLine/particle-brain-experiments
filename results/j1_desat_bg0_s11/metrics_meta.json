@@ -1,0 +1,10 @@
+{
+  "task_id": "j1_desat_bg0_s11",
+  "samples": 4000,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 4000,
+  "created_unix": 1796161074,
+  "missing_metric_keys": []
+}

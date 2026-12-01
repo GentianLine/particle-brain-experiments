@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somatic Coupling — Experiment Screenshots (2026-12-01)</title>
+<style>
+:root{--bg:#0b0e14;--panel:#121722;--edge:#232b3a;--fg:#dfe6f2;--mut:#8a97ad;--acc:#5ea0ff;--hi:#ffd166;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+header{padding:28px 32px;border-bottom:1px solid var(--edge)}
+h1{margin:0 0 6px;font-size:24px;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:14px;max-width:900px}
+a{color:var(--acc);text-decoration:none}
+.wrap{padding:24px 32px;max-width:1500px;margin:0 auto}
+section{margin-bottom:40px}
+h2{font-size:18px;border-bottom:1px solid var(--edge);padding-bottom:8px;margin-top:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--panel);border:1px solid var(--edge);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);color:#04102a;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;display:block;cursor:zoom-in;background:#000}
+.meta{padding:12px 14px;font-size:13px}
+.meta .t{font-weight:600;margin-bottom:6px;color:var(--fg)}
+.meta .fam{color:var(--mut);font-size:12px;margin-bottom:8px}
+.kv{display:flex;gap:10px;flex-wrap:wrap}
+.kv span{background:#0e131d;border:1px solid var(--edge);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.kv b{color:var(--mut);font-weight:500}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.hl-card{background:linear-gradient(180deg,#141b29,#0f1420);border:1px solid #2a3550;border-radius:14px;overflow:hidden}
+.hl-card img{width:100%;display:block;cursor:zoom-in;background:#000}
+.hl-body{padding:14px 16px}
+.hl-title{font-weight:700;font-size:15px;color:var(--hi);margin-bottom:6px}
+.hl-ref{font-size:12px;color:var(--mut);margin-bottom:8px}
+.hl-desc{font-size:13.5px;color:var(--fg)}
+.note{background:#0e1a2b;border:1px solid #1f3a5f;border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;font-size:13.5px;color:#cfe0ff;margin-bottom:20px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:50;align-items:center;justify-content:center;padding:24px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92vw;max-height:92vh;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+.lb-cap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#cfe0ff;font-size:14px;text-align:center;max-width:80vw}
+.lb-x{position:absolute;top:16px;right:24px;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+footer{padding:24px 32px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--edge)}
+</style></head><body>
+<header>
+<h1>Somatic Coupling — Experiment Screenshots</h1>
+<div class="sub">Key-frame renders from the Dec 1 experiment pass (222 frames across 46 tasks), each with its per-frame metrics (N = novelty, G = intention–execution gap, P = homeostasis, speed). Click any image to zoom. Generated 2026-12-01.</div>
+<div class="sub" style="margin-top:8px"><a href='./screenshots_highlights.html'>→ Screenshots from interesting experiments</a> — a curated, results-integrated standalone page · <a href='./REPORT_2026-12-01.md'>Full results report</a></div>
+</header>
+<div class="wrap">
+<section id='highlights'>
+<h2>🔦 Screenshots from interesting experiments</h2>
+<div class='note'>A curated set of the frames that best make the results visible. The strongest finding — the <b>N–G anti-correlation</b> (novelty tracks success, not error) — is a statistical relationship across runs and cannot be read from a single frame; it is documented in <a href='REPORT_2026-12-01.md'>REPORT_2026-12-01.md</a>. The images below show the *structural* stories: brain emergence, the J1 desaturated regime, and the D2/A1 disruption comparisons.</div>
+<div class='hl-grid'>
+<div class='hl-card'>
+<img src='base_s7/screenshots/frame_000000.png' data-full='base_s7/screenshots/frame_000000.png' data-cap='The blank world (base_s7, frame 0)'>
+<div class='hl-body'><div class='hl-title'>The blank world</div>
+<div class='hl-ref'>base_s7 · seed 7 · frame 0</div>
+<div class='hl-desc'>Frame 0 of the control run: 20k matter particles in a diffuse, unstructured field. No brains yet — neurons are still free-drifting and will be captured over the next ~2,000 frames.</div></div></div>
+<div class='hl-card'>
+<img src='base_s7/screenshots/frame_019999.png' data-full='base_s7/screenshots/frame_019999.png' data-cap='Brains emerge (the signature image) (base_s7, frame 19999)'>
+<div class='hl-body'><div class='hl-title'>Brains emerge (the signature image)</div>
+<div class='hl-ref'>base_s7 · seed 7 · frame 19999</div>
+<div class='hl-desc'>Same run at frame 19,999: matter has self-organized into distinct ring-shaped brains — a pink/red urge core, an orange ring of captured motor neurons, and purple/green sense-neuron halos. This is the structural core made visible: the &#x27;body&#x27; (matter) and &#x27;mind&#x27; (brain) are separate components that co-organize.</div></div></div>
+<div class='hl-card'>
+<img src='j1_desat_bg0_s8/screenshots/frame_019999.png' data-full='j1_desat_bg0_s8/screenshots/frame_019999.png' data-cap='Controller removed — J1 high-free-energy regime (j1_desat_bg0_s8, frame 19999)'>
+<div class='hl-body'><div class='hl-title'>Controller removed — J1 high-free-energy regime</div>
+<div class='hl-ref'>j1_desat_bg0_s8 · seed 8 · frame 19999</div>
+<div class='hl-desc'>In this run brain_gain=0 with neuron damage: the controller can no longer act, so aggregate drive error F is held high. Note the visibly different morphology (saturated purple/blue cores, cyan halos, red clusters) vs. the standard control — a structural signature of the desaturated regime J1 was built to probe.</div></div></div>
+<div class='hl-card'>
+<img src='d2_intact_s7/screenshots/frame_049999.png' data-full='d2_intact_s7/screenshots/frame_049999.png' data-cap='Intact flexibility under blockage (D2 control) (d2_intact_s7, frame 49999)'>
+<div class='hl-body'><div class='hl-title'>Intact flexibility under blockage (D2 control)</div>
+<div class='hl-ref'>d2_intact_s7 · seed 7 · frame 49999</div>
+<div class='hl-desc'>Late frame of the D2 control: motor blockage events cut the top-3 most active motors, but the self-model is undamaged. Post-blockage repertoire diversity R = 0.857 — dense, organized halos persist through disruption.</div></div></div>
+<div class='hl-card'>
+<img src='d2_disrupt_s7/screenshots/frame_049999.png' data-full='d2_disrupt_s7/screenshots/frame_049999.png' data-cap='Disrupted self-model under blockage (D2) (d2_disrupt_s7, frame 49999)'>
+<div class='hl-body'><div class='hl-title'>Disrupted self-model under blockage (D2)</div>
+<div class='hl-ref'>d2_disrupt_s7 · seed 7 · frame 49999</div>
+<div class='hl-desc'>Same blockage protocol with the self-model additionally corrupted. Post-blockage R = 0.784 — lower than intact. Side-by-side with the control this is the visual face of D2 FAIL: the self-model does not protect flexibility.</div></div></div>
+<div class='hl-card'>
+<img src='a1_s7/screenshots/frame_049999.png' data-full='a1_s7/screenshots/frame_049999.png' data-cap='Report disruption (A1) (a1_s7, frame 49999)'>
+<div class='hl-body'><div class='hl-title'>Report disruption (A1)</div>
+<div class='hl-ref'>a1_s7 · seed 7 · frame 49999</div>
+<div class='hl-desc'>Self-model noise injected into the latent output for the whole run. The world still organizes, but the internal *report* degrades more than *behavior* does — A1&#x27;s dissociation is the cleanest multi-seed pass in the dataset.</div></div></div>
+</div></section>
+<section id='gallery'>
+<h2>Full gallery</h2>
+<div class='chip on' data-fam='all'>All</div><div class='controls'><div class='chip on' data-fam='all'>All</div><div class='chip' data-fam='base'>base</div><div class='chip' data-fam='a1'>a1</div><div class='chip' data-fam='d1_ctrl'>d1_ctrl</div><div class='chip' data-fam='d1_brief'>d1_brief</div><div class='chip' data-fam='d1_persist'>d1_persist</div><div class='chip' data-fam='d2_intact'>d2_intact</div><div class='chip' data-fam='d2_disrupt'>d2_disrupt</div><div class='chip' data-fam='j1_desat_bg0'>j1_desat_bg0</div><div class='chip' data-fam='j1_desat_drift'>j1_desat_drift</div></div>
+<div class='grid'>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s10/screenshots/frame_000000.png' data-full='base_s10/screenshots/frame_000000.png' data-cap='base_s10 · frame 0'>
+<div class='meta'><div class='t'>base_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s10/screenshots/frame_005000.png' data-full='base_s10/screenshots/frame_005000.png' data-cap='base_s10 · frame 5000'>
+<div class='meta'><div class='t'>base_s10 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.000</span><span><b>G</b> 0.392</span><span><b>P</b> 0.104</span><span><b>spd</b> 17.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s10/screenshots/frame_010000.png' data-full='base_s10/screenshots/frame_010000.png' data-cap='base_s10 · frame 10000'>
+<div class='meta'><div class='t'>base_s10 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.422</span><span><b>G</b> 0.218</span><span><b>P</b> 0.094</span><span><b>spd</b> 193.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s10/screenshots/frame_015000.png' data-full='base_s10/screenshots/frame_015000.png' data-cap='base_s10 · frame 15000'>
+<div class='meta'><div class='t'>base_s10 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 2.702</span><span><b>G</b> 0.402</span><span><b>P</b> 0.083</span><span><b>spd</b> 97.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s10/screenshots/frame_019999.png' data-full='base_s10/screenshots/frame_019999.png' data-cap='base_s10 · frame 19999'>
+<div class='meta'><div class='t'>base_s10 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.181</span><span><b>G</b> 0.324</span><span><b>P</b> 0.104</span><span><b>spd</b> 265.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s11/screenshots/frame_000000.png' data-full='base_s11/screenshots/frame_000000.png' data-cap='base_s11 · frame 0'>
+<div class='meta'><div class='t'>base_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s11/screenshots/frame_005000.png' data-full='base_s11/screenshots/frame_005000.png' data-cap='base_s11 · frame 5000'>
+<div class='meta'><div class='t'>base_s11 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.775</span><span><b>G</b> 0.473</span><span><b>P</b> 0.031</span><span><b>spd</b> 733.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s11/screenshots/frame_010000.png' data-full='base_s11/screenshots/frame_010000.png' data-cap='base_s11 · frame 10000'>
+<div class='meta'><div class='t'>base_s11 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 3.399</span><span><b>G</b> 0.546</span><span><b>P</b> 0.042</span><span><b>spd</b> 784.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s11/screenshots/frame_015000.png' data-full='base_s11/screenshots/frame_015000.png' data-cap='base_s11 · frame 15000'>
+<div class='meta'><div class='t'>base_s11 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.564</span><span><b>G</b> 0.195</span><span><b>P</b> 0.010</span><span><b>spd</b> 758.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s11/screenshots/frame_019999.png' data-full='base_s11/screenshots/frame_019999.png' data-cap='base_s11 · frame 19999'>
+<div class='meta'><div class='t'>base_s11 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 2.084</span><span><b>G</b> 0.287</span><span><b>P</b> 0.000</span><span><b>spd</b> 803.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s7/screenshots/frame_000000.png' data-full='base_s7/screenshots/frame_000000.png' data-cap='base_s7 · frame 0'>
+<div class='meta'><div class='t'>base_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s7/screenshots/frame_005000.png' data-full='base_s7/screenshots/frame_005000.png' data-cap='base_s7 · frame 5000'>
+<div class='meta'><div class='t'>base_s7 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.799</span><span><b>G</b> 0.320</span><span><b>P</b> 0.052</span><span><b>spd</b> 368.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s7/screenshots/frame_010000.png' data-full='base_s7/screenshots/frame_010000.png' data-cap='base_s7 · frame 10000'>
+<div class='meta'><div class='t'>base_s7 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.339</span><span><b>G</b> 0.437</span><span><b>P</b> 0.073</span><span><b>spd</b> 353.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s7/screenshots/frame_015000.png' data-full='base_s7/screenshots/frame_015000.png' data-cap='base_s7 · frame 15000'>
+<div class='meta'><div class='t'>base_s7 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.042</span><span><b>G</b> 0.410</span><span><b>P</b> 0.156</span><span><b>spd</b> 362.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s7/screenshots/frame_019999.png' data-full='base_s7/screenshots/frame_019999.png' data-cap='base_s7 · frame 19999'>
+<div class='meta'><div class='t'>base_s7 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.374</span><span><b>G</b> 0.243</span><span><b>P</b> 0.042</span><span><b>spd</b> 370.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s8/screenshots/frame_000000.png' data-full='base_s8/screenshots/frame_000000.png' data-cap='base_s8 · frame 0'>
+<div class='meta'><div class='t'>base_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s8/screenshots/frame_005000.png' data-full='base_s8/screenshots/frame_005000.png' data-cap='base_s8 · frame 5000'>
+<div class='meta'><div class='t'>base_s8 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.577</span><span><b>G</b> 0.373</span><span><b>P</b> 0.052</span><span><b>spd</b> 5.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s8/screenshots/frame_010000.png' data-full='base_s8/screenshots/frame_010000.png' data-cap='base_s8 · frame 10000'>
+<div class='meta'><div class='t'>base_s8 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.298</span><span><b>G</b> 0.555</span><span><b>P</b> 0.042</span><span><b>spd</b> 137.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s8/screenshots/frame_015000.png' data-full='base_s8/screenshots/frame_015000.png' data-cap='base_s8 · frame 15000'>
+<div class='meta'><div class='t'>base_s8 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.068</span><span><b>G</b> 0.516</span><span><b>P</b> 0.010</span><span><b>spd</b> 138.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s8/screenshots/frame_019999.png' data-full='base_s8/screenshots/frame_019999.png' data-cap='base_s8 · frame 19999'>
+<div class='meta'><div class='t'>base_s8 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.882</span><span><b>G</b> 0.300</span><span><b>P</b> 0.010</span><span><b>spd</b> 135.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s9/screenshots/frame_000000.png' data-full='base_s9/screenshots/frame_000000.png' data-cap='base_s9 · frame 0'>
+<div class='meta'><div class='t'>base_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s9/screenshots/frame_005000.png' data-full='base_s9/screenshots/frame_005000.png' data-cap='base_s9 · frame 5000'>
+<div class='meta'><div class='t'>base_s9 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.241</span><span><b>G</b> 0.339</span><span><b>P</b> 0.021</span><span><b>spd</b> 165.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s9/screenshots/frame_010000.png' data-full='base_s9/screenshots/frame_010000.png' data-cap='base_s9 · frame 10000'>
+<div class='meta'><div class='t'>base_s9 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 2.574</span><span><b>G</b> 0.400</span><span><b>P</b> 0.062</span><span><b>spd</b> 362.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s9/screenshots/frame_015000.png' data-full='base_s9/screenshots/frame_015000.png' data-cap='base_s9 · frame 15000'>
+<div class='meta'><div class='t'>base_s9 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 0.842</span><span><b>G</b> 0.192</span><span><b>P</b> 0.021</span><span><b>spd</b> 363.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='base'>
+<img src='base_s9/screenshots/frame_019999.png' data-full='base_s9/screenshots/frame_019999.png' data-cap='base_s9 · frame 19999'>
+<div class='meta'><div class='t'>base_s9 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>Control — no perturbations. 20k frames, 20,000 matter particles (7 colors), 12 brains, standard physics.</div>
+<div class='kv'><span><b>N</b> 1.769</span><span><b>G</b> 0.230</span><span><b>P</b> 0.042</span><span><b>spd</b> 345.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s10/screenshots/frame_000000.png' data-full='a1_s10/screenshots/frame_000000.png' data-cap='a1_s10 · frame 0'>
+<div class='meta'><div class='t'>a1_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s10/screenshots/frame_012500.png' data-full='a1_s10/screenshots/frame_012500.png' data-cap='a1_s10 · frame 12500'>
+<div class='meta'><div class='t'>a1_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.546</span><span><b>G</b> 0.273</span><span><b>P</b> 0.052</span><span><b>spd</b> 244.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s10/screenshots/frame_025000.png' data-full='a1_s10/screenshots/frame_025000.png' data-cap='a1_s10 · frame 25000'>
+<div class='meta'><div class='t'>a1_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.027</span><span><b>G</b> 0.389</span><span><b>P</b> 0.062</span><span><b>spd</b> 179.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s10/screenshots/frame_037500.png' data-full='a1_s10/screenshots/frame_037500.png' data-cap='a1_s10 · frame 37500'>
+<div class='meta'><div class='t'>a1_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.490</span><span><b>G</b> 0.542</span><span><b>P</b> 0.062</span><span><b>spd</b> 211.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s10/screenshots/frame_049999.png' data-full='a1_s10/screenshots/frame_049999.png' data-cap='a1_s10 · frame 49999'>
+<div class='meta'><div class='t'>a1_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.415</span><span><b>G</b> 0.379</span><span><b>P</b> 0.073</span><span><b>spd</b> 125.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s11/screenshots/frame_000000.png' data-full='a1_s11/screenshots/frame_000000.png' data-cap='a1_s11 · frame 0'>
+<div class='meta'><div class='t'>a1_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s11/screenshots/frame_012500.png' data-full='a1_s11/screenshots/frame_012500.png' data-cap='a1_s11 · frame 12500'>
+<div class='meta'><div class='t'>a1_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 2.620</span><span><b>G</b> 0.422</span><span><b>P</b> 0.031</span><span><b>spd</b> 786.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s11/screenshots/frame_025000.png' data-full='a1_s11/screenshots/frame_025000.png' data-cap='a1_s11 · frame 25000'>
+<div class='meta'><div class='t'>a1_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.224</span><span><b>G</b> 0.311</span><span><b>P</b> 0.010</span><span><b>spd</b> 793.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s11/screenshots/frame_037500.png' data-full='a1_s11/screenshots/frame_037500.png' data-cap='a1_s11 · frame 37500'>
+<div class='meta'><div class='t'>a1_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.220</span><span><b>G</b> 0.617</span><span><b>P</b> 0.031</span><span><b>spd</b> 759.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s7/screenshots/frame_000000.png' data-full='a1_s7/screenshots/frame_000000.png' data-cap='a1_s7 · frame 0'>
+<div class='meta'><div class='t'>a1_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s7/screenshots/frame_012500.png' data-full='a1_s7/screenshots/frame_012500.png' data-cap='a1_s7 · frame 12500'>
+<div class='meta'><div class='t'>a1_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.835</span><span><b>G</b> 0.323</span><span><b>P</b> 0.135</span><span><b>spd</b> 311.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s7/screenshots/frame_025000.png' data-full='a1_s7/screenshots/frame_025000.png' data-cap='a1_s7 · frame 25000'>
+<div class='meta'><div class='t'>a1_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.051</span><span><b>G</b> 0.344</span><span><b>P</b> 0.062</span><span><b>spd</b> 306.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s7/screenshots/frame_037500.png' data-full='a1_s7/screenshots/frame_037500.png' data-cap='a1_s7 · frame 37500'>
+<div class='meta'><div class='t'>a1_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.296</span><span><b>G</b> 0.275</span><span><b>P</b> 0.083</span><span><b>spd</b> 296.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s7/screenshots/frame_049999.png' data-full='a1_s7/screenshots/frame_049999.png' data-cap='a1_s7 · frame 49999'>
+<div class='meta'><div class='t'>a1_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.025</span><span><b>G</b> 0.234</span><span><b>P</b> 0.083</span><span><b>spd</b> 299.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s8/screenshots/frame_000000.png' data-full='a1_s8/screenshots/frame_000000.png' data-cap='a1_s8 · frame 0'>
+<div class='meta'><div class='t'>a1_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s8/screenshots/frame_012500.png' data-full='a1_s8/screenshots/frame_012500.png' data-cap='a1_s8 · frame 12500'>
+<div class='meta'><div class='t'>a1_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.106</span><span><b>G</b> 0.295</span><span><b>P</b> 0.021</span><span><b>spd</b> 2.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s8/screenshots/frame_025000.png' data-full='a1_s8/screenshots/frame_025000.png' data-cap='a1_s8 · frame 25000'>
+<div class='meta'><div class='t'>a1_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 2.206</span><span><b>G</b> 0.247</span><span><b>P</b> 0.052</span><span><b>spd</b> 40.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s8/screenshots/frame_037500.png' data-full='a1_s8/screenshots/frame_037500.png' data-cap='a1_s8 · frame 37500'>
+<div class='meta'><div class='t'>a1_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.019</span><span><b>G</b> 0.372</span><span><b>P</b> 0.031</span><span><b>spd</b> 40.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s8/screenshots/frame_049999.png' data-full='a1_s8/screenshots/frame_049999.png' data-cap='a1_s8 · frame 49999'>
+<div class='meta'><div class='t'>a1_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.467</span><span><b>G</b> 0.370</span><span><b>P</b> 0.031</span><span><b>spd</b> 39.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s9/screenshots/frame_000000.png' data-full='a1_s9/screenshots/frame_000000.png' data-cap='a1_s9 · frame 0'>
+<div class='meta'><div class='t'>a1_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s9/screenshots/frame_012500.png' data-full='a1_s9/screenshots/frame_012500.png' data-cap='a1_s9 · frame 12500'>
+<div class='meta'><div class='t'>a1_s9 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.495</span><span><b>G</b> 0.257</span><span><b>P</b> 0.052</span><span><b>spd</b> 383.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s9/screenshots/frame_025000.png' data-full='a1_s9/screenshots/frame_025000.png' data-cap='a1_s9 · frame 25000'>
+<div class='meta'><div class='t'>a1_s9 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 1.447</span><span><b>G</b> 0.493</span><span><b>P</b> 0.010</span><span><b>spd</b> 322.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s9/screenshots/frame_037500.png' data-full='a1_s9/screenshots/frame_037500.png' data-cap='a1_s9 · frame 37500'>
+<div class='meta'><div class='t'>a1_s9 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.065</span><span><b>G</b> 0.414</span><span><b>P</b> 0.021</span><span><b>spd</b> 0.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='a1'>
+<img src='a1_s9/screenshots/frame_049999.png' data-full='a1_s9/screenshots/frame_049999.png' data-cap='a1_s9 · frame 49999'>
+<div class='meta'><div class='t'>a1_s9 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>Self-model disruption: Gaussian noise into the brain&#x27;s latent output (p=0.05, 50-frame windows). A1 PASS — report degrades ~21% vs behavior ~17%.</div>
+<div class='kv'><span><b>N</b> 0.523</span><span><b>G</b> 0.432</span><span><b>P</b> 0.052</span><span><b>spd</b> 2.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s10/screenshots/frame_000000.png' data-full='d1_ctrl_s10/screenshots/frame_000000.png' data-cap='d1_ctrl_s10 · frame 0'>
+<div class='meta'><div class='t'>d1_ctrl_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s10/screenshots/frame_012500.png' data-full='d1_ctrl_s10/screenshots/frame_012500.png' data-cap='d1_ctrl_s10 · frame 12500'>
+<div class='meta'><div class='t'>d1_ctrl_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.952</span><span><b>G</b> 0.290</span><span><b>P</b> 0.115</span><span><b>spd</b> 17.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s10/screenshots/frame_025000.png' data-full='d1_ctrl_s10/screenshots/frame_025000.png' data-cap='d1_ctrl_s10 · frame 25000'>
+<div class='meta'><div class='t'>d1_ctrl_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.245</span><span><b>G</b> 0.448</span><span><b>P</b> 0.073</span><span><b>spd</b> 316.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s10/screenshots/frame_037500.png' data-full='d1_ctrl_s10/screenshots/frame_037500.png' data-cap='d1_ctrl_s10 · frame 37500'>
+<div class='meta'><div class='t'>d1_ctrl_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.657</span><span><b>G</b> 0.412</span><span><b>P</b> 0.083</span><span><b>spd</b> 38.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s10/screenshots/frame_049999.png' data-full='d1_ctrl_s10/screenshots/frame_049999.png' data-cap='d1_ctrl_s10 · frame 49999'>
+<div class='meta'><div class='t'>d1_ctrl_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.415</span><span><b>G</b> 0.383</span><span><b>P</b> 0.094</span><span><b>spd</b> 93.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s11/screenshots/frame_000000.png' data-full='d1_ctrl_s11/screenshots/frame_000000.png' data-cap='d1_ctrl_s11 · frame 0'>
+<div class='meta'><div class='t'>d1_ctrl_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s11/screenshots/frame_012500.png' data-full='d1_ctrl_s11/screenshots/frame_012500.png' data-cap='d1_ctrl_s11 · frame 12500'>
+<div class='meta'><div class='t'>d1_ctrl_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.854</span><span><b>G</b> 0.280</span><span><b>P</b> 0.000</span><span><b>spd</b> 801.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s11/screenshots/frame_025000.png' data-full='d1_ctrl_s11/screenshots/frame_025000.png' data-cap='d1_ctrl_s11 · frame 25000'>
+<div class='meta'><div class='t'>d1_ctrl_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 1.501</span><span><b>G</b> 0.317</span><span><b>P</b> 0.042</span><span><b>spd</b> 687.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s11/screenshots/frame_037500.png' data-full='d1_ctrl_s11/screenshots/frame_037500.png' data-cap='d1_ctrl_s11 · frame 37500'>
+<div class='meta'><div class='t'>d1_ctrl_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 4.519</span><span><b>G</b> 0.360</span><span><b>P</b> 0.000</span><span><b>spd</b> 718.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s7/screenshots/frame_000000.png' data-full='d1_ctrl_s7/screenshots/frame_000000.png' data-cap='d1_ctrl_s7 · frame 0'>
+<div class='meta'><div class='t'>d1_ctrl_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> 0.399</span><span><b>P</b> 0.323</span><span><b>spd</b> 8.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s7/screenshots/frame_012500.png' data-full='d1_ctrl_s7/screenshots/frame_012500.png' data-cap='d1_ctrl_s7 · frame 12500'>
+<div class='meta'><div class='t'>d1_ctrl_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s7/screenshots/frame_025000.png' data-full='d1_ctrl_s7/screenshots/frame_025000.png' data-cap='d1_ctrl_s7 · frame 25000'>
+<div class='meta'><div class='t'>d1_ctrl_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s7/screenshots/frame_037500.png' data-full='d1_ctrl_s7/screenshots/frame_037500.png' data-cap='d1_ctrl_s7 · frame 37500'>
+<div class='meta'><div class='t'>d1_ctrl_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s7/screenshots/frame_049999.png' data-full='d1_ctrl_s7/screenshots/frame_049999.png' data-cap='d1_ctrl_s7 · frame 49999'>
+<div class='meta'><div class='t'>d1_ctrl_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s8/screenshots/frame_000000.png' data-full='d1_ctrl_s8/screenshots/frame_000000.png' data-cap='d1_ctrl_s8 · frame 0'>
+<div class='meta'><div class='t'>d1_ctrl_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s8/screenshots/frame_012500.png' data-full='d1_ctrl_s8/screenshots/frame_012500.png' data-cap='d1_ctrl_s8 · frame 12500'>
+<div class='meta'><div class='t'>d1_ctrl_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.017</span><span><b>G</b> 0.387</span><span><b>P</b> 0.062</span><span><b>spd</b> 4.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s8/screenshots/frame_025000.png' data-full='d1_ctrl_s8/screenshots/frame_025000.png' data-cap='d1_ctrl_s8 · frame 25000'>
+<div class='meta'><div class='t'>d1_ctrl_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.839</span><span><b>G</b> 0.301</span><span><b>P</b> 0.073</span><span><b>spd</b> 7.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s8/screenshots/frame_037500.png' data-full='d1_ctrl_s8/screenshots/frame_037500.png' data-cap='d1_ctrl_s8 · frame 37500'>
+<div class='meta'><div class='t'>d1_ctrl_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.459</span><span><b>G</b> 0.334</span><span><b>P</b> 0.031</span><span><b>spd</b> 3.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s8/screenshots/frame_049999.png' data-full='d1_ctrl_s8/screenshots/frame_049999.png' data-cap='d1_ctrl_s8 · frame 49999'>
+<div class='meta'><div class='t'>d1_ctrl_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.534</span><span><b>G</b> 0.195</span><span><b>P</b> 0.125</span><span><b>spd</b> 7.2</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s9/screenshots/frame_000000.png' data-full='d1_ctrl_s9/screenshots/frame_000000.png' data-cap='d1_ctrl_s9 · frame 0'>
+<div class='meta'><div class='t'>d1_ctrl_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s9/screenshots/frame_012500.png' data-full='d1_ctrl_s9/screenshots/frame_012500.png' data-cap='d1_ctrl_s9 · frame 12500'>
+<div class='meta'><div class='t'>d1_ctrl_s9 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 2.744</span><span><b>G</b> 0.392</span><span><b>P</b> 0.073</span><span><b>spd</b> 405.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s9/screenshots/frame_025000.png' data-full='d1_ctrl_s9/screenshots/frame_025000.png' data-cap='d1_ctrl_s9 · frame 25000'>
+<div class='meta'><div class='t'>d1_ctrl_s9 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 1.435</span><span><b>G</b> 0.161</span><span><b>P</b> 0.021</span><span><b>spd</b> 392.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s9/screenshots/frame_037500.png' data-full='d1_ctrl_s9/screenshots/frame_037500.png' data-cap='d1_ctrl_s9 · frame 37500'>
+<div class='meta'><div class='t'>d1_ctrl_s9 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 1.402</span><span><b>G</b> 0.454</span><span><b>P</b> 0.010</span><span><b>spd</b> 174.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_ctrl'>
+<img src='d1_ctrl_s9/screenshots/frame_049999.png' data-full='d1_ctrl_s9/screenshots/frame_049999.png' data-cap='d1_ctrl_s9 · frame 49999'>
+<div class='meta'><div class='t'>d1_ctrl_s9 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 drive-persistence control: neuron damage only (p=0.005, 200-frame events). Baseline for re-engagement time.</div>
+<div class='kv'><span><b>N</b> 0.214</span><span><b>G</b> 0.243</span><span><b>P</b> 0.000</span><span><b>spd</b> 14.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s10/screenshots/frame_000000.png' data-full='d1_brief_s10/screenshots/frame_000000.png' data-cap='d1_brief_s10 · frame 0'>
+<div class='meta'><div class='t'>d1_brief_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s10/screenshots/frame_012500.png' data-full='d1_brief_s10/screenshots/frame_012500.png' data-cap='d1_brief_s10 · frame 12500'>
+<div class='meta'><div class='t'>d1_brief_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.269</span><span><b>G</b> 0.527</span><span><b>P</b> 0.073</span><span><b>spd</b> 97.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s10/screenshots/frame_025000.png' data-full='d1_brief_s10/screenshots/frame_025000.png' data-cap='d1_brief_s10 · frame 25000'>
+<div class='meta'><div class='t'>d1_brief_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.916</span><span><b>G</b> 0.332</span><span><b>P</b> 0.052</span><span><b>spd</b> 21.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s10/screenshots/frame_037500.png' data-full='d1_brief_s10/screenshots/frame_037500.png' data-cap='d1_brief_s10 · frame 37500'>
+<div class='meta'><div class='t'>d1_brief_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.737</span><span><b>G</b> 0.406</span><span><b>P</b> 0.094</span><span><b>spd</b> 243.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s10/screenshots/frame_049999.png' data-full='d1_brief_s10/screenshots/frame_049999.png' data-cap='d1_brief_s10 · frame 49999'>
+<div class='meta'><div class='t'>d1_brief_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.125</span><span><b>G</b> 0.383</span><span><b>P</b> 0.083</span><span><b>spd</b> 240.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s11/screenshots/frame_000000.png' data-full='d1_brief_s11/screenshots/frame_000000.png' data-cap='d1_brief_s11 · frame 0'>
+<div class='meta'><div class='t'>d1_brief_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s11/screenshots/frame_012500.png' data-full='d1_brief_s11/screenshots/frame_012500.png' data-cap='d1_brief_s11 · frame 12500'>
+<div class='meta'><div class='t'>d1_brief_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 3.115</span><span><b>G</b> 0.086</span><span><b>P</b> 0.021</span><span><b>spd</b> 779.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s11/screenshots/frame_025000.png' data-full='d1_brief_s11/screenshots/frame_025000.png' data-cap='d1_brief_s11 · frame 25000'>
+<div class='meta'><div class='t'>d1_brief_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 1.680</span><span><b>G</b> 0.287</span><span><b>P</b> 0.052</span><span><b>spd</b> 773.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s11/screenshots/frame_037500.png' data-full='d1_brief_s11/screenshots/frame_037500.png' data-cap='d1_brief_s11 · frame 37500'>
+<div class='meta'><div class='t'>d1_brief_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s11/screenshots/frame_049999.png' data-full='d1_brief_s11/screenshots/frame_049999.png' data-cap='d1_brief_s11 · frame 49999'>
+<div class='meta'><div class='t'>d1_brief_s11 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s7/screenshots/frame_000000.png' data-full='d1_brief_s7/screenshots/frame_000000.png' data-cap='d1_brief_s7 · frame 0'>
+<div class='meta'><div class='t'>d1_brief_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s7/screenshots/frame_012500.png' data-full='d1_brief_s7/screenshots/frame_012500.png' data-cap='d1_brief_s7 · frame 12500'>
+<div class='meta'><div class='t'>d1_brief_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 1.584</span><span><b>G</b> 0.460</span><span><b>P</b> 0.073</span><span><b>spd</b> 337.2</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s7/screenshots/frame_025000.png' data-full='d1_brief_s7/screenshots/frame_025000.png' data-cap='d1_brief_s7 · frame 25000'>
+<div class='meta'><div class='t'>d1_brief_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 1.150</span><span><b>G</b> 0.218</span><span><b>P</b> 0.083</span><span><b>spd</b> 307.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s7/screenshots/frame_037500.png' data-full='d1_brief_s7/screenshots/frame_037500.png' data-cap='d1_brief_s7 · frame 37500'>
+<div class='meta'><div class='t'>d1_brief_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s7/screenshots/frame_049999.png' data-full='d1_brief_s7/screenshots/frame_049999.png' data-cap='d1_brief_s7 · frame 49999'>
+<div class='meta'><div class='t'>d1_brief_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s8/screenshots/frame_000000.png' data-full='d1_brief_s8/screenshots/frame_000000.png' data-cap='d1_brief_s8 · frame 0'>
+<div class='meta'><div class='t'>d1_brief_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s8/screenshots/frame_012500.png' data-full='d1_brief_s8/screenshots/frame_012500.png' data-cap='d1_brief_s8 · frame 12500'>
+<div class='meta'><div class='t'>d1_brief_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.656</span><span><b>G</b> 0.227</span><span><b>P</b> 0.052</span><span><b>spd</b> 147.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s8/screenshots/frame_025000.png' data-full='d1_brief_s8/screenshots/frame_025000.png' data-cap='d1_brief_s8 · frame 25000'>
+<div class='meta'><div class='t'>d1_brief_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 1.055</span><span><b>G</b> 0.376</span><span><b>P</b> 0.010</span><span><b>spd</b> 149.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s8/screenshots/frame_037500.png' data-full='d1_brief_s8/screenshots/frame_037500.png' data-cap='d1_brief_s8 · frame 37500'>
+<div class='meta'><div class='t'>d1_brief_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.794</span><span><b>G</b> 0.081</span><span><b>P</b> 0.000</span><span><b>spd</b> 142.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s8/screenshots/frame_049999.png' data-full='d1_brief_s8/screenshots/frame_049999.png' data-cap='d1_brief_s8 · frame 49999'>
+<div class='meta'><div class='t'>d1_brief_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 2.847</span><span><b>G</b> 0.161</span><span><b>P</b> 0.000</span><span><b>spd</b> 155.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s9/screenshots/frame_000000.png' data-full='d1_brief_s9/screenshots/frame_000000.png' data-cap='d1_brief_s9 · frame 0'>
+<div class='meta'><div class='t'>d1_brief_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s9/screenshots/frame_012500.png' data-full='d1_brief_s9/screenshots/frame_012500.png' data-cap='d1_brief_s9 · frame 12500'>
+<div class='meta'><div class='t'>d1_brief_s9 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 2.519</span><span><b>G</b> 0.259</span><span><b>P</b> 0.000</span><span><b>spd</b> 326.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s9/screenshots/frame_025000.png' data-full='d1_brief_s9/screenshots/frame_025000.png' data-cap='d1_brief_s9 · frame 25000'>
+<div class='meta'><div class='t'>d1_brief_s9 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.441</span><span><b>G</b> 0.540</span><span><b>P</b> 0.021</span><span><b>spd</b> 2.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s9/screenshots/frame_037500.png' data-full='d1_brief_s9/screenshots/frame_037500.png' data-cap='d1_brief_s9 · frame 37500'>
+<div class='meta'><div class='t'>d1_brief_s9 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.286</span><span><b>G</b> 0.246</span><span><b>P</b> 0.010</span><span><b>spd</b> 2.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_brief'>
+<img src='d1_brief_s9/screenshots/frame_049999.png' data-full='d1_brief_s9/screenshots/frame_049999.png' data-cap='d1_brief_s9 · frame 49999'>
+<div class='meta'><div class='t'>d1_brief_s9 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 brief disruption: damage + brief self-model noise (p=0.01). D1 FAIL — no monotone rise in persistence.</div>
+<div class='kv'><span><b>N</b> 0.193</span><span><b>G</b> 0.290</span><span><b>P</b> 0.010</span><span><b>spd</b> 1.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s10/screenshots/frame_000000.png' data-full='d1_persist_s10/screenshots/frame_000000.png' data-cap='d1_persist_s10 · frame 0'>
+<div class='meta'><div class='t'>d1_persist_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s10/screenshots/frame_012500.png' data-full='d1_persist_s10/screenshots/frame_012500.png' data-cap='d1_persist_s10 · frame 12500'>
+<div class='meta'><div class='t'>d1_persist_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.164</span><span><b>G</b> 0.335</span><span><b>P</b> 0.115</span><span><b>spd</b> 39.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s10/screenshots/frame_025000.png' data-full='d1_persist_s10/screenshots/frame_025000.png' data-cap='d1_persist_s10 · frame 25000'>
+<div class='meta'><div class='t'>d1_persist_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.272</span><span><b>G</b> 0.326</span><span><b>P</b> 0.031</span><span><b>spd</b> 189.3</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s10/screenshots/frame_037500.png' data-full='d1_persist_s10/screenshots/frame_037500.png' data-cap='d1_persist_s10 · frame 37500'>
+<div class='meta'><div class='t'>d1_persist_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.815</span><span><b>G</b> 0.246</span><span><b>P</b> 0.083</span><span><b>spd</b> 15.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s10/screenshots/frame_049999.png' data-full='d1_persist_s10/screenshots/frame_049999.png' data-cap='d1_persist_s10 · frame 49999'>
+<div class='meta'><div class='t'>d1_persist_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 1.155</span><span><b>G</b> 0.360</span><span><b>P</b> 0.062</span><span><b>spd</b> 27.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s11/screenshots/frame_000000.png' data-full='d1_persist_s11/screenshots/frame_000000.png' data-cap='d1_persist_s11 · frame 0'>
+<div class='meta'><div class='t'>d1_persist_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s11/screenshots/frame_012500.png' data-full='d1_persist_s11/screenshots/frame_012500.png' data-cap='d1_persist_s11 · frame 12500'>
+<div class='meta'><div class='t'>d1_persist_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 3.307</span><span><b>G</b> 0.411</span><span><b>P</b> 0.042</span><span><b>spd</b> 777.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s11/screenshots/frame_025000.png' data-full='d1_persist_s11/screenshots/frame_025000.png' data-cap='d1_persist_s11 · frame 25000'>
+<div class='meta'><div class='t'>d1_persist_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 1.851</span><span><b>G</b> 0.131</span><span><b>P</b> 0.000</span><span><b>spd</b> 784.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s11/screenshots/frame_037500.png' data-full='d1_persist_s11/screenshots/frame_037500.png' data-cap='d1_persist_s11 · frame 37500'>
+<div class='meta'><div class='t'>d1_persist_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.421</span><span><b>G</b> 0.111</span><span><b>P</b> 0.010</span><span><b>spd</b> 760.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s7/screenshots/frame_000000.png' data-full='d1_persist_s7/screenshots/frame_000000.png' data-cap='d1_persist_s7 · frame 0'>
+<div class='meta'><div class='t'>d1_persist_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s7/screenshots/frame_012500.png' data-full='d1_persist_s7/screenshots/frame_012500.png' data-cap='d1_persist_s7 · frame 12500'>
+<div class='meta'><div class='t'>d1_persist_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s7/screenshots/frame_025000.png' data-full='d1_persist_s7/screenshots/frame_025000.png' data-cap='d1_persist_s7 · frame 25000'>
+<div class='meta'><div class='t'>d1_persist_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s7/screenshots/frame_037500.png' data-full='d1_persist_s7/screenshots/frame_037500.png' data-cap='d1_persist_s7 · frame 37500'>
+<div class='meta'><div class='t'>d1_persist_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s7/screenshots/frame_049999.png' data-full='d1_persist_s7/screenshots/frame_049999.png' data-cap='d1_persist_s7 · frame 49999'>
+<div class='meta'><div class='t'>d1_persist_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s8/screenshots/frame_000000.png' data-full='d1_persist_s8/screenshots/frame_000000.png' data-cap='d1_persist_s8 · frame 0'>
+<div class='meta'><div class='t'>d1_persist_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s8/screenshots/frame_012500.png' data-full='d1_persist_s8/screenshots/frame_012500.png' data-cap='d1_persist_s8 · frame 12500'>
+<div class='meta'><div class='t'>d1_persist_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.334</span><span><b>G</b> 0.350</span><span><b>P</b> 0.146</span><span><b>spd</b> 3.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s8/screenshots/frame_025000.png' data-full='d1_persist_s8/screenshots/frame_025000.png' data-cap='d1_persist_s8 · frame 25000'>
+<div class='meta'><div class='t'>d1_persist_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 1.003</span><span><b>G</b> 0.235</span><span><b>P</b> 0.083</span><span><b>spd</b> 4.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s8/screenshots/frame_037500.png' data-full='d1_persist_s8/screenshots/frame_037500.png' data-cap='d1_persist_s8 · frame 37500'>
+<div class='meta'><div class='t'>d1_persist_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 2.285</span><span><b>G</b> 0.285</span><span><b>P</b> 0.104</span><span><b>spd</b> 6.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s8/screenshots/frame_049999.png' data-full='d1_persist_s8/screenshots/frame_049999.png' data-cap='d1_persist_s8 · frame 49999'>
+<div class='meta'><div class='t'>d1_persist_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.024</span><span><b>G</b> 0.518</span><span><b>P</b> 0.115</span><span><b>spd</b> 1.2</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s9/screenshots/frame_000000.png' data-full='d1_persist_s9/screenshots/frame_000000.png' data-cap='d1_persist_s9 · frame 0'>
+<div class='meta'><div class='t'>d1_persist_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s9/screenshots/frame_012500.png' data-full='d1_persist_s9/screenshots/frame_012500.png' data-cap='d1_persist_s9 · frame 12500'>
+<div class='meta'><div class='t'>d1_persist_s9 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 1.175</span><span><b>G</b> 0.655</span><span><b>P</b> 0.021</span><span><b>spd</b> 330.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s9/screenshots/frame_025000.png' data-full='d1_persist_s9/screenshots/frame_025000.png' data-cap='d1_persist_s9 · frame 25000'>
+<div class='meta'><div class='t'>d1_persist_s9 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.312</span><span><b>G</b> 0.203</span><span><b>P</b> 0.021</span><span><b>spd</b> 275.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s9/screenshots/frame_037500.png' data-full='d1_persist_s9/screenshots/frame_037500.png' data-cap='d1_persist_s9 · frame 37500'>
+<div class='meta'><div class='t'>d1_persist_s9 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 1.741</span><span><b>G</b> 0.214</span><span><b>P</b> 0.010</span><span><b>spd</b> 235.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d1_persist'>
+<img src='d1_persist_s9/screenshots/frame_049999.png' data-full='d1_persist_s9/screenshots/frame_049999.png' data-cap='d1_persist_s9 · frame 49999'>
+<div class='meta'><div class='t'>d1_persist_s9 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D1 persistent disruption: damage + persistent self-model noise (p=0.05, 200 frames).</div>
+<div class='kv'><span><b>N</b> 0.556</span><span><b>G</b> 0.212</span><span><b>P</b> 0.104</span><span><b>spd</b> 232.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s10/screenshots/frame_000000.png' data-full='d2_intact_s10/screenshots/frame_000000.png' data-cap='d2_intact_s10 · frame 0'>
+<div class='meta'><div class='t'>d2_intact_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s10/screenshots/frame_012500.png' data-full='d2_intact_s10/screenshots/frame_012500.png' data-cap='d2_intact_s10 · frame 12500'>
+<div class='meta'><div class='t'>d2_intact_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.240</span><span><b>G</b> 0.353</span><span><b>P</b> 0.083</span><span><b>spd</b> 156.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s10/screenshots/frame_025000.png' data-full='d2_intact_s10/screenshots/frame_025000.png' data-cap='d2_intact_s10 · frame 25000'>
+<div class='meta'><div class='t'>d2_intact_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.723</span><span><b>G</b> 0.447</span><span><b>P</b> 0.062</span><span><b>spd</b> 84.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s10/screenshots/frame_037500.png' data-full='d2_intact_s10/screenshots/frame_037500.png' data-cap='d2_intact_s10 · frame 37500'>
+<div class='meta'><div class='t'>d2_intact_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.587</span><span><b>G</b> 0.336</span><span><b>P</b> 0.083</span><span><b>spd</b> 56.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s10/screenshots/frame_049999.png' data-full='d2_intact_s10/screenshots/frame_049999.png' data-cap='d2_intact_s10 · frame 49999'>
+<div class='meta'><div class='t'>d2_intact_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.459</span><span><b>G</b> 0.438</span><span><b>P</b> 0.104</span><span><b>spd</b> 73.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s11/screenshots/frame_000000.png' data-full='d2_intact_s11/screenshots/frame_000000.png' data-cap='d2_intact_s11 · frame 0'>
+<div class='meta'><div class='t'>d2_intact_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s11/screenshots/frame_012500.png' data-full='d2_intact_s11/screenshots/frame_012500.png' data-cap='d2_intact_s11 · frame 12500'>
+<div class='meta'><div class='t'>d2_intact_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 3.511</span><span><b>G</b> 0.291</span><span><b>P</b> 0.000</span><span><b>spd</b> 748.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s11/screenshots/frame_025000.png' data-full='d2_intact_s11/screenshots/frame_025000.png' data-cap='d2_intact_s11 · frame 25000'>
+<div class='meta'><div class='t'>d2_intact_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 2.004</span><span><b>G</b> 0.235</span><span><b>P</b> 0.000</span><span><b>spd</b> 825.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s11/screenshots/frame_037500.png' data-full='d2_intact_s11/screenshots/frame_037500.png' data-cap='d2_intact_s11 · frame 37500'>
+<div class='meta'><div class='t'>d2_intact_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.168</span><span><b>G</b> 0.369</span><span><b>P</b> 0.021</span><span><b>spd</b> 768.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s7/screenshots/frame_000000.png' data-full='d2_intact_s7/screenshots/frame_000000.png' data-cap='d2_intact_s7 · frame 0'>
+<div class='meta'><div class='t'>d2_intact_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s7/screenshots/frame_012500.png' data-full='d2_intact_s7/screenshots/frame_012500.png' data-cap='d2_intact_s7 · frame 12500'>
+<div class='meta'><div class='t'>d2_intact_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s7/screenshots/frame_025000.png' data-full='d2_intact_s7/screenshots/frame_025000.png' data-cap='d2_intact_s7 · frame 25000'>
+<div class='meta'><div class='t'>d2_intact_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s7/screenshots/frame_037500.png' data-full='d2_intact_s7/screenshots/frame_037500.png' data-cap='d2_intact_s7 · frame 37500'>
+<div class='meta'><div class='t'>d2_intact_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s7/screenshots/frame_049999.png' data-full='d2_intact_s7/screenshots/frame_049999.png' data-cap='d2_intact_s7 · frame 49999'>
+<div class='meta'><div class='t'>d2_intact_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s8/screenshots/frame_000000.png' data-full='d2_intact_s8/screenshots/frame_000000.png' data-cap='d2_intact_s8 · frame 0'>
+<div class='meta'><div class='t'>d2_intact_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s8/screenshots/frame_012500.png' data-full='d2_intact_s8/screenshots/frame_012500.png' data-cap='d2_intact_s8 · frame 12500'>
+<div class='meta'><div class='t'>d2_intact_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.350</span><span><b>G</b> 0.344</span><span><b>P</b> 0.083</span><span><b>spd</b> 5.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s8/screenshots/frame_025000.png' data-full='d2_intact_s8/screenshots/frame_025000.png' data-cap='d2_intact_s8 · frame 25000'>
+<div class='meta'><div class='t'>d2_intact_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.502</span><span><b>G</b> 0.568</span><span><b>P</b> 0.052</span><span><b>spd</b> 3.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s8/screenshots/frame_037500.png' data-full='d2_intact_s8/screenshots/frame_037500.png' data-cap='d2_intact_s8 · frame 37500'>
+<div class='meta'><div class='t'>d2_intact_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 1.321</span><span><b>G</b> 0.339</span><span><b>P</b> 0.083</span><span><b>spd</b> 8.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_intact'>
+<img src='d2_intact_s8/screenshots/frame_049999.png' data-full='d2_intact_s8/screenshots/frame_049999.png' data-cap='d2_intact_s8 · frame 49999'>
+<div class='meta'><div class='t'>d2_intact_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 flexibility control: motor blockage (top-3 motors cut, p=0.02), self-model INTACT. R = 0.857.</div>
+<div class='kv'><span><b>N</b> 0.124</span><span><b>G</b> 0.261</span><span><b>P</b> 0.052</span><span><b>spd</b> 3.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s10/screenshots/frame_000000.png' data-full='d2_disrupt_s10/screenshots/frame_000000.png' data-cap='d2_disrupt_s10 · frame 0'>
+<div class='meta'><div class='t'>d2_disrupt_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s10/screenshots/frame_012500.png' data-full='d2_disrupt_s10/screenshots/frame_012500.png' data-cap='d2_disrupt_s10 · frame 12500'>
+<div class='meta'><div class='t'>d2_disrupt_s10 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.764</span><span><b>G</b> 0.235</span><span><b>P</b> 0.083</span><span><b>spd</b> 124.5</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s10/screenshots/frame_025000.png' data-full='d2_disrupt_s10/screenshots/frame_025000.png' data-cap='d2_disrupt_s10 · frame 25000'>
+<div class='meta'><div class='t'>d2_disrupt_s10 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.975</span><span><b>G</b> 0.341</span><span><b>P</b> 0.156</span><span><b>spd</b> 196.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s10/screenshots/frame_037500.png' data-full='d2_disrupt_s10/screenshots/frame_037500.png' data-cap='d2_disrupt_s10 · frame 37500'>
+<div class='meta'><div class='t'>d2_disrupt_s10 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.962</span><span><b>G</b> 0.374</span><span><b>P</b> 0.083</span><span><b>spd</b> 150.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s10/screenshots/frame_049999.png' data-full='d2_disrupt_s10/screenshots/frame_049999.png' data-cap='d2_disrupt_s10 · frame 49999'>
+<div class='meta'><div class='t'>d2_disrupt_s10 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.617</span><span><b>G</b> 0.337</span><span><b>P</b> 0.146</span><span><b>spd</b> 229.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s11/screenshots/frame_000000.png' data-full='d2_disrupt_s11/screenshots/frame_000000.png' data-cap='d2_disrupt_s11 · frame 0'>
+<div class='meta'><div class='t'>d2_disrupt_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.010</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s11/screenshots/frame_012500.png' data-full='d2_disrupt_s11/screenshots/frame_012500.png' data-cap='d2_disrupt_s11 · frame 12500'>
+<div class='meta'><div class='t'>d2_disrupt_s11 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.649</span><span><b>G</b> 0.479</span><span><b>P</b> 0.031</span><span><b>spd</b> 712.4</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s11/screenshots/frame_025000.png' data-full='d2_disrupt_s11/screenshots/frame_025000.png' data-cap='d2_disrupt_s11 · frame 25000'>
+<div class='meta'><div class='t'>d2_disrupt_s11 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.429</span><span><b>G</b> 0.403</span><span><b>P</b> 0.052</span><span><b>spd</b> 733.6</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s11/screenshots/frame_037500.png' data-full='d2_disrupt_s11/screenshots/frame_037500.png' data-cap='d2_disrupt_s11 · frame 37500'>
+<div class='meta'><div class='t'>d2_disrupt_s11 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.757</span><span><b>G</b> 0.243</span><span><b>P</b> 0.052</span><span><b>spd</b> 766.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s7/screenshots/frame_000000.png' data-full='d2_disrupt_s7/screenshots/frame_000000.png' data-cap='d2_disrupt_s7 · frame 0'>
+<div class='meta'><div class='t'>d2_disrupt_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.000</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s7/screenshots/frame_012500.png' data-full='d2_disrupt_s7/screenshots/frame_012500.png' data-cap='d2_disrupt_s7 · frame 12500'>
+<div class='meta'><div class='t'>d2_disrupt_s7 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s7/screenshots/frame_025000.png' data-full='d2_disrupt_s7/screenshots/frame_025000.png' data-cap='d2_disrupt_s7 · frame 25000'>
+<div class='meta'><div class='t'>d2_disrupt_s7 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s7/screenshots/frame_037500.png' data-full='d2_disrupt_s7/screenshots/frame_037500.png' data-cap='d2_disrupt_s7 · frame 37500'>
+<div class='meta'><div class='t'>d2_disrupt_s7 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s7/screenshots/frame_049999.png' data-full='d2_disrupt_s7/screenshots/frame_049999.png' data-cap='d2_disrupt_s7 · frame 49999'>
+<div class='meta'><div class='t'>d2_disrupt_s7 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> n/a*</span><span><b>G</b> n/a*</span><span><b>P</b> n/a*</span><span><b>spd</b> n/a*</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s8/screenshots/frame_000000.png' data-full='d2_disrupt_s8/screenshots/frame_000000.png' data-cap='d2_disrupt_s8 · frame 0'>
+<div class='meta'><div class='t'>d2_disrupt_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s8/screenshots/frame_012500.png' data-full='d2_disrupt_s8/screenshots/frame_012500.png' data-cap='d2_disrupt_s8 · frame 12500'>
+<div class='meta'><div class='t'>d2_disrupt_s8 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.058</span><span><b>G</b> 0.043</span><span><b>P</b> 0.000</span><span><b>spd</b> 144.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s8/screenshots/frame_025000.png' data-full='d2_disrupt_s8/screenshots/frame_025000.png' data-cap='d2_disrupt_s8 · frame 25000'>
+<div class='meta'><div class='t'>d2_disrupt_s8 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 2.751</span><span><b>G</b> 0.052</span><span><b>P</b> 0.010</span><span><b>spd</b> 146.8</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s8/screenshots/frame_037500.png' data-full='d2_disrupt_s8/screenshots/frame_037500.png' data-cap='d2_disrupt_s8 · frame 37500'>
+<div class='meta'><div class='t'>d2_disrupt_s8 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.564</span><span><b>G</b> 0.174</span><span><b>P</b> 0.010</span><span><b>spd</b> 142.1</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s8/screenshots/frame_049999.png' data-full='d2_disrupt_s8/screenshots/frame_049999.png' data-cap='d2_disrupt_s8 · frame 49999'>
+<div class='meta'><div class='t'>d2_disrupt_s8 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.529</span><span><b>G</b> 0.013</span><span><b>P</b> 0.010</span><span><b>spd</b> 142.2</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s9/screenshots/frame_000000.png' data-full='d2_disrupt_s9/screenshots/frame_000000.png' data-cap='d2_disrupt_s9 · frame 0'>
+<div class='meta'><div class='t'>d2_disrupt_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.000</span><span><b>G</b> </span><span><b>P</b> 0.021</span><span><b>spd</b> 0.0</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s9/screenshots/frame_012500.png' data-full='d2_disrupt_s9/screenshots/frame_012500.png' data-cap='d2_disrupt_s9 · frame 12500'>
+<div class='meta'><div class='t'>d2_disrupt_s9 <span style='color:var(--mut)'>· f12500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.816</span><span><b>G</b> 0.364</span><span><b>P</b> 0.031</span><span><b>spd</b> 422.9</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s9/screenshots/frame_025000.png' data-full='d2_disrupt_s9/screenshots/frame_025000.png' data-cap='d2_disrupt_s9 · frame 25000'>
+<div class='meta'><div class='t'>d2_disrupt_s9 <span style='color:var(--mut)'>· f25000</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 1.771</span><span><b>G</b> 0.451</span><span><b>P</b> 0.021</span><span><b>spd</b> 399.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s9/screenshots/frame_037500.png' data-full='d2_disrupt_s9/screenshots/frame_037500.png' data-cap='d2_disrupt_s9 · frame 37500'>
+<div class='meta'><div class='t'>d2_disrupt_s9 <span style='color:var(--mut)'>· f37500</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.960</span><span><b>G</b> 0.446</span><span><b>P</b> 0.021</span><span><b>spd</b> 1.7</span></div>
+</div></div>
+<div class='card fam-card' data-fam='d2_disrupt'>
+<img src='d2_disrupt_s9/screenshots/frame_049999.png' data-full='d2_disrupt_s9/screenshots/frame_049999.png' data-cap='d2_disrupt_s9 · frame 49999'>
+<div class='meta'><div class='t'>d2_disrupt_s9 <span style='color:var(--mut)'>· f49999</span></div>
+<div class='fam'>D2 + disruption: same blockage with self-model noise added. D2 FAIL — R = 0.784 &lt; intact.</div>
+<div class='kv'><span><b>N</b> 0.449</span><span><b>G</b> 0.365</span><span><b>P</b> 0.042</span><span><b>spd</b> 3.2</span></div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s10/screenshots/frame_000000.png' data-full='j1_desat_bg0_s10/screenshots/frame_000000.png' data-cap='j1_desat_bg0_s10 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_bg0_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s10/screenshots/frame_005000.png' data-full='j1_desat_bg0_s10/screenshots/frame_005000.png' data-cap='j1_desat_bg0_s10 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s10 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s10/screenshots/frame_010000.png' data-full='j1_desat_bg0_s10/screenshots/frame_010000.png' data-cap='j1_desat_bg0_s10 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s10 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s10/screenshots/frame_015000.png' data-full='j1_desat_bg0_s10/screenshots/frame_015000.png' data-cap='j1_desat_bg0_s10 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s10 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s10/screenshots/frame_019999.png' data-full='j1_desat_bg0_s10/screenshots/frame_019999.png' data-cap='j1_desat_bg0_s10 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_bg0_s10 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s11/screenshots/frame_000000.png' data-full='j1_desat_bg0_s11/screenshots/frame_000000.png' data-cap='j1_desat_bg0_s11 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_bg0_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s11/screenshots/frame_005000.png' data-full='j1_desat_bg0_s11/screenshots/frame_005000.png' data-cap='j1_desat_bg0_s11 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s11 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s11/screenshots/frame_010000.png' data-full='j1_desat_bg0_s11/screenshots/frame_010000.png' data-cap='j1_desat_bg0_s11 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s11 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s11/screenshots/frame_015000.png' data-full='j1_desat_bg0_s11/screenshots/frame_015000.png' data-cap='j1_desat_bg0_s11 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s11 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s11/screenshots/frame_019999.png' data-full='j1_desat_bg0_s11/screenshots/frame_019999.png' data-cap='j1_desat_bg0_s11 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_bg0_s11 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s7/screenshots/frame_000000.png' data-full='j1_desat_bg0_s7/screenshots/frame_000000.png' data-cap='j1_desat_bg0_s7 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_bg0_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s7/screenshots/frame_005000.png' data-full='j1_desat_bg0_s7/screenshots/frame_005000.png' data-cap='j1_desat_bg0_s7 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s7 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s7/screenshots/frame_010000.png' data-full='j1_desat_bg0_s7/screenshots/frame_010000.png' data-cap='j1_desat_bg0_s7 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s7 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s7/screenshots/frame_015000.png' data-full='j1_desat_bg0_s7/screenshots/frame_015000.png' data-cap='j1_desat_bg0_s7 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s7 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s7/screenshots/frame_019999.png' data-full='j1_desat_bg0_s7/screenshots/frame_019999.png' data-cap='j1_desat_bg0_s7 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_bg0_s7 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s8/screenshots/frame_000000.png' data-full='j1_desat_bg0_s8/screenshots/frame_000000.png' data-cap='j1_desat_bg0_s8 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_bg0_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s8/screenshots/frame_005000.png' data-full='j1_desat_bg0_s8/screenshots/frame_005000.png' data-cap='j1_desat_bg0_s8 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s8 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s8/screenshots/frame_010000.png' data-full='j1_desat_bg0_s8/screenshots/frame_010000.png' data-cap='j1_desat_bg0_s8 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s8 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s8/screenshots/frame_015000.png' data-full='j1_desat_bg0_s8/screenshots/frame_015000.png' data-cap='j1_desat_bg0_s8 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s8 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s8/screenshots/frame_019999.png' data-full='j1_desat_bg0_s8/screenshots/frame_019999.png' data-cap='j1_desat_bg0_s8 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_bg0_s8 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s9/screenshots/frame_000000.png' data-full='j1_desat_bg0_s9/screenshots/frame_000000.png' data-cap='j1_desat_bg0_s9 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_bg0_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s9/screenshots/frame_005000.png' data-full='j1_desat_bg0_s9/screenshots/frame_005000.png' data-cap='j1_desat_bg0_s9 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s9 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s9/screenshots/frame_010000.png' data-full='j1_desat_bg0_s9/screenshots/frame_010000.png' data-cap='j1_desat_bg0_s9 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s9 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s9/screenshots/frame_015000.png' data-full='j1_desat_bg0_s9/screenshots/frame_015000.png' data-cap='j1_desat_bg0_s9 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_bg0_s9 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_bg0'>
+<img src='j1_desat_bg0_s9/screenshots/frame_019999.png' data-full='j1_desat_bg0_s9/screenshots/frame_019999.png' data-cap='j1_desat_bg0_s9 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_bg0_s9 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH regime (in flight): brain_gain=0 + neuron damage → aggregate drive error F stays high. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_000000.png' data-full='j1_desat_drift_s10/screenshots/frame_000000.png' data-cap='j1_desat_drift_s10 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_000200.png' data-full='j1_desat_drift_s10/screenshots/frame_000200.png' data-cap='j1_desat_drift_s10 · frame 200'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f200</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_005000.png' data-full='j1_desat_drift_s10/screenshots/frame_005000.png' data-cap='j1_desat_drift_s10 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_010000.png' data-full='j1_desat_drift_s10/screenshots/frame_010000.png' data-cap='j1_desat_drift_s10 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_015000.png' data-full='j1_desat_drift_s10/screenshots/frame_015000.png' data-cap='j1_desat_drift_s10 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s10/screenshots/frame_019999.png' data-full='j1_desat_drift_s10/screenshots/frame_019999.png' data-cap='j1_desat_drift_s10 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_drift_s10 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_000000.png' data-full='j1_desat_drift_s11/screenshots/frame_000000.png' data-cap='j1_desat_drift_s11 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_000200.png' data-full='j1_desat_drift_s11/screenshots/frame_000200.png' data-cap='j1_desat_drift_s11 · frame 200'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f200</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_005000.png' data-full='j1_desat_drift_s11/screenshots/frame_005000.png' data-cap='j1_desat_drift_s11 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_010000.png' data-full='j1_desat_drift_s11/screenshots/frame_010000.png' data-cap='j1_desat_drift_s11 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_015000.png' data-full='j1_desat_drift_s11/screenshots/frame_015000.png' data-cap='j1_desat_drift_s11 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s11/screenshots/frame_019999.png' data-full='j1_desat_drift_s11/screenshots/frame_019999.png' data-cap='j1_desat_drift_s11 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_drift_s11 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_000000.png' data-full='j1_desat_drift_s7/screenshots/frame_000000.png' data-cap='j1_desat_drift_s7 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_000200.png' data-full='j1_desat_drift_s7/screenshots/frame_000200.png' data-cap='j1_desat_drift_s7 · frame 200'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f200</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_005000.png' data-full='j1_desat_drift_s7/screenshots/frame_005000.png' data-cap='j1_desat_drift_s7 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_010000.png' data-full='j1_desat_drift_s7/screenshots/frame_010000.png' data-cap='j1_desat_drift_s7 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_015000.png' data-full='j1_desat_drift_s7/screenshots/frame_015000.png' data-cap='j1_desat_drift_s7 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s7/screenshots/frame_019999.png' data-full='j1_desat_drift_s7/screenshots/frame_019999.png' data-cap='j1_desat_drift_s7 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_drift_s7 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_000000.png' data-full='j1_desat_drift_s8/screenshots/frame_000000.png' data-cap='j1_desat_drift_s8 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_000200.png' data-full='j1_desat_drift_s8/screenshots/frame_000200.png' data-cap='j1_desat_drift_s8 · frame 200'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f200</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_005000.png' data-full='j1_desat_drift_s8/screenshots/frame_005000.png' data-cap='j1_desat_drift_s8 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_010000.png' data-full='j1_desat_drift_s8/screenshots/frame_010000.png' data-cap='j1_desat_drift_s8 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_015000.png' data-full='j1_desat_drift_s8/screenshots/frame_015000.png' data-cap='j1_desat_drift_s8 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s8/screenshots/frame_019999.png' data-full='j1_desat_drift_s8/screenshots/frame_019999.png' data-cap='j1_desat_drift_s8 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_drift_s8 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_000000.png' data-full='j1_desat_drift_s9/screenshots/frame_000000.png' data-cap='j1_desat_drift_s9 · frame 0'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_000200.png' data-full='j1_desat_drift_s9/screenshots/frame_000200.png' data-cap='j1_desat_drift_s9 · frame 200'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f200</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_005000.png' data-full='j1_desat_drift_s9/screenshots/frame_005000.png' data-cap='j1_desat_drift_s9 · frame 5000'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f5000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_010000.png' data-full='j1_desat_drift_s9/screenshots/frame_010000.png' data-cap='j1_desat_drift_s9 · frame 10000'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f10000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_015000.png' data-full='j1_desat_drift_s9/screenshots/frame_015000.png' data-cap='j1_desat_drift_s9 · frame 15000'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f15000</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1_desat_drift'>
+<img src='j1_desat_drift_s9/screenshots/frame_019999.png' data-full='j1_desat_drift_s9/screenshots/frame_019999.png' data-cap='j1_desat_drift_s9 · frame 19999'>
+<div class='meta'><div class='t'>j1_desat_drift_s9 <span style='color:var(--mut)'>· f19999</span></div>
+<div class='fam'>J1 free-energy HIGH, drift variant (in flight): strong rule drift pushes F up. Not yet salvaged.</div>
+</div></div>
+<div class='card fam-card' data-fam='j1'>
+<img src='j1_sat_s10/screenshots/frame_000000.png' data-full='j1_sat_s10/screenshots/frame_000000.png' data-cap='j1_sat_s10 · frame 0'>
+<div class='meta'><div class='t'>j1_sat_s10 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Family j1</div>
+</div></div>
+<div class='card fam-card' data-fam='j1'>
+<img src='j1_sat_s11/screenshots/frame_000000.png' data-full='j1_sat_s11/screenshots/frame_000000.png' data-cap='j1_sat_s11 · frame 0'>
+<div class='meta'><div class='t'>j1_sat_s11 <span style='color:var(--mut)'>· f0</span></div>
+<div class='fam'>Family j1</div>
+</div></div>
+</div></section>
+</div>
+<div id="lb" class="lightbox"><span class="lb-x">&times;</span><img id="lbi" alt=""><div class="lb-cap" id="lbc"></div></div>
+<script>
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+function openLb(src,cap){lbi.src=src;lbc.textContent=cap;lb.classList.add('open');}
+function closeLb(){lb.classList.remove('open');}
+document.querySelectorAll('img[data-full]').forEach(im=>im.addEventListener('click',()=>openLb(im.dataset.full,im.dataset.cap||'')));
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lb-x'))closeLb();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();});
+function setFam(f){
+  document.querySelectorAll('.chip[data-fam]').forEach(c=>c.classList.toggle('on',c.dataset.fam===f));
+  const cur=f||'all';
+  document.querySelectorAll('.fam-card').forEach(card=>{
+    card.style.display=(cur==='all'||card.dataset.fam===cur)?'':'none';
+  });
+}
+document.querySelectorAll('.chip[data-fam]').forEach(c=>c.addEventListener('click',()=>setFam(c.dataset.fam)));
+</script>
+<footer>Single-substrate caveat: positive results are necessary evidence for the structural dynamics; no result here establishes consciousness (theory §13/§17). See REPORT_2026-12-01.md for verdicts and data-integrity notes.</footer>
+</body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Somatic Coupling — Screenshots from Interesting Experiments</title>
+<style>
+:root{--bg:#0b0e14;--panel:#121722;--edge:#232b3a;--fg:#dfe6f2;--mut:#8a97ad;--acc:#5ea0ff;--hi:#ffd166;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+a{color:var(--acc);text-decoration:none}
+header{padding:30px 34px;border-bottom:1px solid var(--edge)}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:14.5px;max-width:940px}
+.nav{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.wrap{padding:28px 34px;max-width:1180px;margin:0 auto}
+.note{background:#0e1a2b;border:1px solid #1f3a5f;border-left:4px solid var(--acc);border-radius:8px;padding:14px 18px;font-size:14px;color:#cfe0ff;margin-bottom:30px}
+.note b{color:#fff}
+section{margin-bottom:46px;scroll-margin-top:20px}
+h2{font-size:20px;border-bottom:1px solid var(--edge);padding-bottom:9px;margin-top:0;display:flex;align-items:baseline;gap:10px}
+h2 .num{color:var(--hi);font-weight:800;font-size:15px}
+.lead{color:var(--fg);font-size:14.5px;margin-bottom:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.pair{grid-template-columns:1fr}}
+.pcard{background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.pcard img{width:100%;display:block;cursor:zoom-in;background:#000}
+.pcap{padding:10px 14px;font-size:13px;color:var(--mut)}
+.why{background:linear-gradient(180deg,#141b29,#0f1420);border:1px solid #2a3550;border-radius:10px;padding:14px 18px;margin-top:16px;font-size:14px}
+.why b{color:var(--hi)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--edge);vertical-align:top}
+.tbl th{color:var(--mut);font-weight:600}
+.tbl code{background:#0e131d;border:1px solid var(--edge);border-radius:5px;padding:1px 6px;font-size:12.5px}
+.bottomline{background:#0f1a12;border:1px solid #1f4a2c;border-left:4px solid #4caf7d;border-radius:8px;padding:14px 18px;font-size:14.5px;color:#dff3e6;margin-top:8px}
+.bottomline b{color:#bff0cf}
+footer{padding:26px 34px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--edge)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:50;align-items:center;justify-content:center;padding:24px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92vw;max-height:92vh;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+.lb-cap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#cfe0ff;font-size:14px;text-align:center;max-width:80vw}
+.lb-x{position:absolute;top:16px;right:24px;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+</style></head><body>
+<header>
+<h1>Screenshots from Interesting Experiments</h1>
+<div class='sub'>The frames that best make the results visible, each paired with the finding it illustrates. A curated companion to the full gallery and the report.</div>
+<div class='nav'>
+<a href='./screenshots.html'>← Full interactive gallery</a>
+<a href='./REPORT_2026-12-01.md'>Full results report</a>
+<a href='./SCREENSHOTS.md'>Per-frame metric tables (markdown)</a>
+</div></header>
+<div class='wrap'>
+<div class='note'><b>Reading note.</b> The single most important result — the <b>N–G anti-correlation</b> (novelty tracks <i>success</i>, not error; corr = −0.719 multi-seed) — is a statistical relationship <i>across runs</i> and cannot be read off any single frame. Everything below shows the <b>structural</b> stories: how brains emerge, what a controller-removed world looks like, and how disruption changes the body.</div>
+<section id='s1'>
+<h2><span class='num'>1</span> Brain emergence — `base` (control)</h2>
+<p class='lead'>The signature image of the whole project. The control run starts as a diffuse field of matter and self-organizes into distinct ring-shaped brains (pink urge core → orange motor-neuron ring → purple/green sense halos). This is the structural core made visible: “body” and “mind” are separate components that co-organize over ~2,000 frames.</p>
+<div class='pair'>
+<div class='pcard'><img src='base_s7/screenshots/frame_000000.png' data-full='base_s7/screenshots/frame_000000.png' data-cap='Frame 0 — the blank world'><div class='pcap'>Frame 0 — the blank world</div></div>
+<div class='pcard'><img src='base_s7/screenshots/frame_019999.png' data-full='base_s7/screenshots/frame_019999.png' data-cap='Frame 19,999 — brains emerge'><div class='pcap'>Frame 19,999 — brains emerge</div></div>
+</div>
+<div class='why'><b>Why it matters:</b> The L0/L2 passes (speed R²=0.989, spectral corr 0.799) say the brain <b>tracks</b> this body at level 0 and shares its timescale — but only after these brains have formed. The emergence window is where the “somatic coupling” structure actually exists.</div>
+</section>
+<section id='s2'>
+<h2><span class='num'>2</span> Controller removed — `j1_desat_bg0` (J1 high-free-energy regime)</h2>
+<p class='lead'>In this run <b>brain_gain = 0 with neuron damage</b>: the controller can no longer act, so aggregate drive error F is held high. Compare its late frame to the control above — the morphology is visibly different (saturated purple/blue cores, cyan halos, red clusters).</p>
+<div class='pair'>
+<div class='pcard'><img src='j1_desat_bg0_s8/screenshots/frame_000000.png' data-full='j1_desat_bg0_s8/screenshots/frame_000000.png' data-cap='Frame 0'><div class='pcap'>Frame 0</div></div>
+<div class='pcard'><img src='j1_desat_bg0_s8/screenshots/frame_019999.png' data-full='j1_desat_bg0_s8/screenshots/frame_019999.png' data-cap='Frame 19,999 — desaturated regime'><div class='pcap'>Frame 19,999 — desaturated regime</div></div>
+</div>
+<div class='why'><b>Why it matters:</b> J1 tests whether novelty N is an inverted-U in free energy F. The family was still running when this snapshot was taken (not yet salvaged to <code>metrics.npz</code>), so the <b>verdict is pending</b> — but these frames are what the high-F arm looks like, and they already show a distinct regime rather than a smooth continuation of control.</div>
+</section>
+<section id='s3'>
+<h2><span class='num'>3</span> Flexibility under blockage — `d2_intact` vs `d2_disrupt` (D2)</h2>
+<p class='lead'>Motor blockage cuts the top-3 most active motors (“the obvious path”). The question is whether an intact self-model <i>protects</i> behavioral flexibility after the cut.</p>
+<div class='pair'>
+<div class='pcard'><img src='d2_intact_s7/screenshots/frame_049999.png' data-full='d2_intact_s7/screenshots/frame_049999.png' data-cap='Intact self-model (R = 0.857)'><div class='pcap'>Intact self-model (R = 0.857)</div></div>
+<div class='pcard'><img src='d2_disrupt_s7/screenshots/frame_049999.png' data-full='d2_disrupt_s7/screenshots/frame_049999.png' data-cap='Disrupted self-model (R = 0.784)'><div class='pcap'>Disrupted self-model (R = 0.784)</div></div>
+</div>
+<div class='why'><b>Why it matters:</b> Both worlds stay organized after blockage, but the disrupted one loses more repertoire diversity (0.784 &lt; 0.857, below the 1.1× pass bar). <b>D2 FAILS</b> — the self-model does not amplify flexibility. Side-by-side this is the clearest visual of the result: disruption costs flexibility even when the body is intact.</div>
+</section>
+<section id='s4'>
+<h2><span class='num'>4</span> Report vs behavior dissociation — `a1` (A1)</h2>
+<p class='lead'>Self-model noise is injected into the latent output for the whole run. The world still organizes, but the internal <i>report</i> degrades more than <i>behavior</i> does.</p>
+<div class='pair'>
+<div class='pcard'><img src='a1_s7/screenshots/frame_000000.png' data-full='a1_s7/screenshots/frame_000000.png' data-cap='Frame 0'><div class='pcap'>Frame 0</div></div>
+<div class='pcard'><img src='a1_s7/screenshots/frame_049999.png' data-full='a1_s7/screenshots/frame_049999.png' data-cap='Frame 49,999 — disruption applied throughout'><div class='pcap'>Frame 49,999 — disruption applied throughout</div></div>
+</div>
+<div class='why'><b>Why it matters:</b> A1 is the cleanest multi-seed <b>PASS</b> in the dataset — report–dynamics coupling degrades ~21% while behavior degrades only ~17%. Combined with L0 (the report linearly reads out speed/momentum) and A2 (the report does <i>not</i> track the gap), this says the brain carries an <b>activity-level report</b>, not a goal-level self-model. The frame shows the body staying coherent while the “inner state” is being perturbed — the visual face of that dissociation.</div>
+</section>
+<section id='aggregate'>
+<h2><span class='num'>§</span> What you can't see in a single frame</h2>
+<table class='tbl'><thead><tr><th>Finding</th><th>Why it's not visible per-frame</th><th>Where it lives</th></tr></thead><tbody>
+<tr><td>N–G anti-correlation (corr −0.719)</td><td>A correlation across the whole parameter space, not a local feature</td><td><code>plots/h2_triangle.png</code>, §3.2 of the report</td></tr>
+<tr><td>Authority saturation (E1 flat)</td><td>104 near-identical worlds; no single frame is “the” effect</td><td><code>summary.json</code> E1 block, report §3.1</td></tr>
+<tr><td>Reflexivity floor (J2, G ≈ 0.32–0.35)</td><td>An asymptote of G(t), a time-series property</td><td><code>plots/</code> + J2 verdict in <code>summary.json</code></td></tr>
+<tr><td>Body autonomy collapse (H3)</td><td>Requires zeroing the interaction matrix — a config change, not a frame</td><td>H3 N-by-force-factor table in <code>summary.json</code></td></tr>
+</tbody></table>
+<div class='bottomline'><b>Bottom line:</b> the screenshots document <i>structure and dynamics</i> (emergence, regimes, disruption effects). The generative-mechanism findings (anti-correlation, saturation, the floor) are <b>aggregate, cross-run results</b> — read them in the <a href='./REPORT_2026-12-01.md'>full report</a>, not here.</div>
+</section>
+</div>
+<div id='lb' class='lightbox'><span class='lb-x'>&times;</span><img id='lbi' alt=''><div class='lb-cap' id='lbc'></div></div>
+<script>
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+function openLb(src,cap){lbi.src=src;lbc.textContent=cap;lb.classList.add('open');}
+function closeLb(){lb.classList.remove('open');}
+document.querySelectorAll('img[data-full]').forEach(im=>im.addEventListener('click',()=>openLb(im.dataset.full,im.dataset.cap||'')));
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lb-x'))closeLb();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();});
+</script>
+<footer>Single-substrate caveat: positive results are necessary evidence for the structural dynamics; no result here establishes consciousness (theory §13/§17). Generated 2026-12-01.</footer>
+</body></html>
