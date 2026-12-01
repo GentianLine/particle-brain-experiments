@@ -735,6 +735,41 @@ def load_run(task: Task) -> dict | None:
 
 
 # ----------------------------------------------------------------------------
+# Compact metric store (metrics.npz). Written by salvage.py so a run stays analyzable AFTER its
+# raw state_*.pbz have been pruned. load_metrics_npz returns the SAME keys as compute_metrics()
+# output, so analyze_all is unchanged whether data comes from raw files or the compact npz.
+_NPZ_KEYS = ["frames", "N", "G", "P", "F", "h", "speed", "momentum", "H",
+             "vdiv", "health", "disrupt", "blockage"]
+
+
+def has_metrics_npz(task: Task) -> bool:
+    return (RESULTS / task.id / "metrics.npz").is_file()
+
+
+def load_metrics_npz(task: Task) -> dict | None:
+    """Load a salvaged compact metric series. Returns None if absent/corrupt/incomplete."""
+    p = RESULTS / task.id / "metrics.npz"
+    if not p.is_file():
+        return None
+    try:
+        z = np.load(str(p))
+    except Exception:
+        return None
+    out = {}
+    for k in _NPZ_KEYS:
+        if k not in z:
+            return None
+        out[k] = np.array(z[k])
+    out["frames"] = out["frames"].astype(np.int64)
+    # sanity: per-frame series must share the frame axis length
+    n = out["frames"].shape[0]
+    for k in ("N", "G", "P", "F", "speed"):
+        if out[k].shape[0] != n:
+            return None
+    return out
+
+
+# ----------------------------------------------------------------------------
 # Metric extraction.
 def _per_color_stats(Pframe, num_types):
     """Per matter-color: count, centroid (x,y), mean velocity (vx,vy)."""
@@ -1020,13 +1055,19 @@ def analyze_all(tasks, args):
     PLOTS.mkdir(parents=True, exist_ok=True)
     per_task = {}
     for t in tasks:
-        if t.gated or not is_done(t):
+        # Analyzable iff it has raw state files (is_done) OR a salvaged metrics.npz (post-prune).
+        if t.gated or not (is_done(t) or has_metrics_npz(t)):
             continue
-        run = load_run(t)
-        if run is None:
+        m = None
+        if has_metrics_npz(t):
+            m = load_metrics_npz(t)          # compact path: no raw state files needed
+        else:
+            run = load_run(t)
+            if run is not None:
+                m = compute_metrics(run)
+        if m is None:
             per_task[t.id] = {"status": "parse_failed"}
             continue
-        m = compute_metrics(run)
         # persist metric series
         csvp = METRICS / f"{t.id}.csv"
         with open(csvp, "w") as f:
