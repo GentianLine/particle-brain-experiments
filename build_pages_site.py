@@ -361,6 +361,129 @@ def build_doc_pages():
         ROOT / "stomachs-and-plants.md", "Stomachs & plants — design spec",
         "The implementer-facing design spec for the stomach/plant metabolic cycle (consumers + producers) that powers the M-family experiment."))
 
+def build_brain_anatomy():
+    # Worked example numbers (verified against brain.rs forward pass)
+    x = [0.80, -0.35]
+    W1 = {0: [0.42, -0.18], 1: [-0.30, 0.55], 2: [0.11, 0.27]}
+    W2 = {0: [0.35, -0.22, 0.40], 1: [-0.50, 0.61, -0.15], 2: [0.20, 0.12, 0.33]}
+    Wout = {0: [0.60, -0.45, 0.28]}
+    import math
+    h1 = [math.tanh(sum(W1[h][s]*x[s] for s in range(2))) for h in range(3)]
+    h2 = [math.tanh(sum(W2[h][j]*h1[j] for j in range(3))) for h in range(3)]
+    out0 = math.tanh(sum(Wout[0][h]*h2[h] for h in range(3)))
+
+    def grid(rows, cols, cells, rowlab=None, collab=None, hl_cells=frozenset()):
+        """cells[r][c]; returns a styled table string."""
+        head = '<tr><th></th>' + ''.join(f'<th class="num">{c}</th>' for c in cols) + '</tr>'
+        body = []
+        for r in range(len(rows)):
+            tds = [f'<td class="rowlab">{rowlab[r]}</td>']
+            for c in range(len(cols)):
+                cls = 'num hl' if (r, c) in hl_cells else 'num'
+                tds.append(f'<td class="{cls}">{cells[r][c]}</td>')
+            body.append('<tr>' + ''.join(tds) + '</tr>')
+        return f'<table class="wg">{head}{"".join(body)}</table>'
+
+    def fmt(v): return f'{v:+.3f}'
+
+    w1_cells = [[fmt(W1[h][s]) for s in range(2)] for h in range(3)]
+    w2_cells = [[fmt(W2[h][j]) for j in range(3)] for h in range(3)]
+    wout_cells = [[fmt(Wout[0][h]) for h in range(3)]]
+
+    # forward-pass trace rows (the white path in the diagram)
+    def line(name, expr, val):
+        return f'<tr><td class="rowlab">{name}</td><td class="expr">{expr}</td><td class="num res">{val}</td></tr>'
+
+    trace = []
+    for h in range(3):
+        terms = ' + '.join(f'({fmt(W1[h][s])})·({fmt(x[s])})' for s in range(2))
+        pre = sum(W1[h][s]*x[s] for s in range(2))
+        trace.append(line(f'h₁[{h}]', f'tanh( {terms} ) = tanh( {pre:+.4f} )', fmt(h1[h])))
+    for h in range(3):
+        terms = ' + '.join(f'({fmt(W2[h][j])})·({fmt(h1[j])})' for j in range(3))
+        pre = sum(W2[h][j]*h1[j] for j in range(3))
+        trace.append(line(f'h₂[{h}]', f'tanh( {terms} ) = tanh( {pre:+.4f} )', fmt(h2[h])))
+    terms = ' + '.join(f'({fmt(Wout[0][h])})·({fmt(h2[h])})' for h in range(3))
+    pre = sum(Wout[0][h]*h2[h] for h in range(3))
+    trace.append(line('m[0]', f'tanh( {terms} ) = tanh( {pre:+.4f} )', fmt(out0)))
+
+    lr, teach = 0.01, 0.30
+    learn = [
+        ('Wout[0][h₂₀]', f'{lr} · {teach} · ({fmt(h2[0])})', f'+{lr*teach*h2[0]:.5f}'),
+        ('W2[h₂₁][h₁₀]', f'{lr} · {teach} · ({fmt(h1[0])})', f'+{lr*teach*h1[0]:.5f}'),
+        ('W1[h₁₀][xₛ₀]', f'{lr} · {teach} · ({fmt(x[0])})', f'+{lr*teach*x[0]:.5f}'),
+    ]
+
+    body = f"""
+<div class="crumb"><a href="index.html">Design</a> / Brain anatomy</div>
+<h1>Brain anatomy — how senses, hidden layers &amp; motors connect</h1>
+<p class="sub">A plain-English tour of one brain: what each layer is, how a signal flows through it, and what the weights actually are. The diagram below is the map; the worked example under it walks one real number through every weight.</p>
+
+<figure class="figure"><img src="../assets/brain-layers.svg" alt="Brain layers: sense to hidden to motor" style="max-width:100%;background:#0f172a;border-radius:12px"></figure>
+
+<h2>The four pieces</h2>
+<table>
+<tr><th style="width:190px">Layer</th><td>What it is &amp; what it does each frame</td></tr>
+<tr><td><b>Sense neurons</b> <span class="badge fam">S</span></td><td>Free-drifting particles that <b>read the local body</b>: each counts matter in a small cone around it and emits a <b>signal</b> (0–1: how much of its target color is nearby). These signals are the brain's inputs <code>x[s]</code>. They also carry the brain's "live" metric back to the world.</td></tr>
+<tr><td><b>Hidden layer 1</b> <span class="badge fam">H</span></td><td>Intermediate units. Each computes a weighted sum of all sense signals, squashed by <code>tanh</code>. This is where raw counts start to become something interpretable.</td></tr>
+<tr><td><b>Hidden layer 2</b> <span class="badge fam">H</span></td><td>A second round of mixing over hidden-1 outputs. Two layers (no recurrence) let the brain combine senses in a non-linear way before deciding what to do.</td></tr>
+<tr><td><b>Motor neurons</b> <span class="badge fam">M</span></td><td>The outputs. Each computes a weighted sum of hidden-2, squashed by <code>tanh</code>, giving <code>neuron_mods[m]</code> in [−1, 1]. A firing motor <b>pushes/pulls the same-color matter</b> within <code>urge_radius</code>: force = <code>neuron_mods · brain_gain · urge_force · fall(dist/urge_radius)</code>. These are the "puppet strings" — the only way the brain moves the body.</td></tr>
+</table>
+
+<div class="note"><b>Why it's a feed-forward net, not a loop.</b> Inside one frame the signal only flows forward: sense → hidden₁ → hidden₂ → motor. There is no recurrent connection between frames in the net itself; the "memory" comes from the world (the body keeps moving) and from weights that <i>persist</i> across frames as they learn.</div>
+
+<h2>The width H is not a knob — it's computed</h2>
+<p class="sub">Each brain gets a fixed <b>1024-float weight budget</b>. The three matrices (W1 = S×H, W2 = H×H, Wout = M×H) must fit inside it, so the hidden width is forced to be the largest integer ≤ 32 where <code>S·H + H² + M·H ≤ 1024</code>. More sense/motor neurons → a wider action space to express → the budget buys more hidden units.</p>
+<table>
+<tr><th>Senses S × Motors M</th><th>Hidden H</th><th>Budget used</th></tr>
+<tr><td>3 × 6 (few options)</td><td class="num">27</td><td class="num">972 / 1024</td></tr>
+<tr><td>7 × 17 (current baseline)</td><td class="num">22</td><td class="num">1012 / 1024</td></tr>
+<tr><td>12 × 24 (more options)</td><td class="num">18</td><td class="num">972 / 1024</td></tr>
+<tr><td>20 × 40 (many, shallow)</td><td class="num">13</td><td class="num">949 / 1024</td></tr>
+</table>
+
+<h2>Worked example — one tiny brain (S = 2, H = 3, M = 1)</h2>
+<p class="sub">To keep the arithmetic legible we shrink a brain to 2 senses, 3 hidden units per layer, and 1 motor. The white path in the diagram is exactly this: sense 0 → hidden₁[0] → hidden₂[0] → motor 0. Every weight below is a real value; nothing is symbolic.</p>
+
+<h3>Inputs — what the senses see</h3>
+<div class="kv"><span><b>x₀ (sense 0)</b> +0.800</span><span><b>x₁ (sense 1)</b> −0.350</span></div>
+
+<h3>Forward pass — weight by weight</h3>
+<table class="wg">
+<tr><th style="width:240px">Weight matrix (rows = target unit, cols = source)</th></tr>
+<tr><td><b>W1</b> — sense → hidden₁ &nbsp;<span class="sub" style="font-weight:400">(3 rows × 2 cols)</span></td></tr>
+<tr><td>{grid([f'h₁[{i}]' for i in range(3)], [f'x{i}' for i in range(2)], w1_cells, rowlab=[f'h₁[{i}]' for i in range(3)])}</td></tr>
+<tr><td><b>W2</b> — hidden₁ → hidden₂ &nbsp;<span class="sub" style="font-weight:400">(3 × 3)</span></td></tr>
+<tr><td>{grid([f'h₂[{i}]' for i in range(3)], [f'h₁{j}' for j in range(3)], w2_cells, rowlab=[f'h₂[{i}]' for i in range(3)])}</td></tr>
+<tr><td><b>Wout</b> — hidden₂ → motor &nbsp;<span class="sub" style="font-weight:400">(1 × 3)</span></td></tr>
+<tr><td>{grid([f'm[{i}]' for i in range(1)], [f'h₂{j}' for j in range(3)], wout_cells, rowlab=[f'm[0]'])}</td></tr>
+</table>
+
+<p class="sub">Now flow the numbers through. Each unit = <code>tanh(Σ weight · input)</code>:</p>
+<table class="trace">
+<tr><th style="width:120px">Unit</th><th>Computation</th><th style="width:120px">Result</th></tr>
+{''.join(trace)}
+</table>
+<p>The single motor fires at <b>{fmt(out0)}</b>. With the standard physics (<code>brain_gain = 1.5</code>, <code>urge_force = 0.2</code>) that becomes a drive of <code>{out0:.3f} × 1.5 = {out0*1.5:.3f}</code>, then scaled by distance falloff — the actual force on nearby same-color matter this frame.</p>
+
+<h3>Learning — how the weights change</h3>
+<p class="sub">When the brain's needs are not met, an aggregate <b>teach</b> signal is produced and a delta rule nudges every weight: <code>W += lr · teach · (activation on the back side)</code>, with <code>lr = 0.01</code>. For <code>teach = {teach}</code>:</code></p>
+<table class="trace">
+<tr><th style="width:200px">Weight updated</th><th>ΔW = lr · teach · activation</th><th style="width:130px">Change</th></tr>
+{''.join(f'<tr><td class="rowlab">{n}</td><td class="expr">{e}</td><td class="num res">{d}</td></tr>' for n, e, d in learn)}
+</table>
+<p>That's the whole loop: senses read the body → two tanh layers mix it → a motor pushes the body → if the result didn't meet the brain's needs, every weight shifts a little. Repeat over thousands of frames and the weights settle into behavior.</p>
+
+<h2>Where this shows up in the results</h2>
+<p class="sub">Because the net is small and the budget fixed, its <b>authority is limited</b>: the E1 authority sweep found that cranking <code>brain_gain</code>/<code>urge_force</code> in the tested range barely changes behavior — the physics dominates. And because the weights are what persist, disrupting them (the D/A/L self-model tests) degrades the brain's <i>report</i> more than its <i>behavior</i>. See the <a href="../analysis/2026-12-01-report.html">Dec 1 report</a> and the <a href="puppet-experiment.html">perfect-puppet redesign</a> (which zeroes the body's own dynamics so only these "strings" move matter).</p>
+<p><a href="index.html">← Design index</a> · <a href="../theory/index.html">Theory →</a></p>
+"""
+    extra = ('<style>.wg{margin:8px 0}.wg th,.wg td{border:1px solid var(--edge);padding:6px 10px;text-align:center;'
+             'font-variant-numeric:tabular-nums;font-size:13px}.wg th{background:#0e131d;color:var(--mut)}'
+             '.wg .rowlab{text-align:left;color:var(--mut);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#0d1119}'
+             '.wg .num.hl{background:#14283f;color:var(--hi);border-color:#2a4straight}</style>'.replace("#2a4straight", "#2a4a6f"))
+    (DOCS / "design" / "brain-anatomy.html").write_text(page("Brain anatomy", "../", body, extra_head=extra))
+
 def build_theory_pages():
     # canonical paper (v2) — the primary Theory page
     (DOCS / "theory" / "somatic-coupling-final-v2.html").write_text(render_paper(
@@ -624,6 +747,8 @@ def build_analysis_index():
 
 def build_design_index():
     cards = [
+        ("🧠 Brain anatomy — how it works + worked weights", "brain-anatomy.html",
+         "The map: sense → hidden₁ → hidden₂ → motor, what each layer does each frame, and one real number walked through every weight."),
         ("🧪 M-family: metabolic complexity × constraint", "metabolic-complexity.html",
          "Does morphological constraint select for neural complexity? 'More neurons ≠ bigger brain' under the fixed weight budget."),
         ("🎭 The 'perfect puppet' body — redesigned experiment", "puppet-experiment.html",
@@ -665,6 +790,7 @@ def build_landing():
 
 <h2>Start here</h2>
 <div class="cards">
+<a class="card" href="design/brain-anatomy.html"><div class="t">🧠 How a brain works</div><div class="d">A diagram of the layers (sense → hidden → motor) plus a worked example showing real weights flowing through. The clearest way to understand the system.</div></a>
 <a class="card" href="theory/index.html"><div class="t">📚 Theory</div><div class="d">The intellectual core: drives as solutions to the control gap, the self-model claim, and the experimental design. Full papers + protocol.</div></a>
 <a class="card" href="analysis/2026-12-01-report.html"><div class="t">📊 Latest results report (Dec 1)</div><div class="d">159 ok tasks, seeds 7–11. Verdicts for all 17 tests and the reading of each main result.</div></a>
 <a class="card" href="screenshots/index.html"><div class="t">🔦 Screenshot gallery</div><div class="d">All key-frame renders in one filterable grid, each with its per-frame metrics. Click to zoom.</div></a>
@@ -749,6 +875,7 @@ def main():
     n_png = copy_assets()
     print(f"assets copied: {n_png} screenshots")
     build_doc_pages()
+    build_brain_anatomy()
     build_theory_pages()
     print("markdown + theory pages rendered")
     adapt_gallery(RESULTS / "screenshots.html", DOCS / "screenshots/index.html", "gallery")

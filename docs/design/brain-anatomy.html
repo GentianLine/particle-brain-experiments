@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain anatomy — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css"><style>.wg{margin:8px 0}.wg th,.wg td{border:1px solid var(--edge);padding:6px 10px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}.wg th{background:#0e131d;color:var(--mut)}.wg .rowlab{text-align:left;color:var(--mut);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#0d1119}.wg .num.hl{background:#14283f;color:var(--hi);border-color:#2a4a6f}</style>
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../theory/index.html">📚 Theory</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page">
+<div class="crumb"><a href="index.html">Design</a> / Brain anatomy</div>
+<h1>Brain anatomy — how senses, hidden layers &amp; motors connect</h1>
+<p class="sub">A plain-English tour of one brain: what each layer is, how a signal flows through it, and what the weights actually are. The diagram below is the map; the worked example under it walks one real number through every weight.</p>
+
+<figure class="figure"><img src="../assets/brain-layers.svg" alt="Brain layers: sense to hidden to motor" style="max-width:100%;background:#0f172a;border-radius:12px"></figure>
+
+<h2>The four pieces</h2>
+<table>
+<tr><th style="width:190px">Layer</th><td>What it is &amp; what it does each frame</td></tr>
+<tr><td><b>Sense neurons</b> <span class="badge fam">S</span></td><td>Free-drifting particles that <b>read the local body</b>: each counts matter in a small cone around it and emits a <b>signal</b> (0–1: how much of its target color is nearby). These signals are the brain's inputs <code>x[s]</code>. They also carry the brain's "live" metric back to the world.</td></tr>
+<tr><td><b>Hidden layer 1</b> <span class="badge fam">H</span></td><td>Intermediate units. Each computes a weighted sum of all sense signals, squashed by <code>tanh</code>. This is where raw counts start to become something interpretable.</td></tr>
+<tr><td><b>Hidden layer 2</b> <span class="badge fam">H</span></td><td>A second round of mixing over hidden-1 outputs. Two layers (no recurrence) let the brain combine senses in a non-linear way before deciding what to do.</td></tr>
+<tr><td><b>Motor neurons</b> <span class="badge fam">M</span></td><td>The outputs. Each computes a weighted sum of hidden-2, squashed by <code>tanh</code>, giving <code>neuron_mods[m]</code> in [−1, 1]. A firing motor <b>pushes/pulls the same-color matter</b> within <code>urge_radius</code>: force = <code>neuron_mods · brain_gain · urge_force · fall(dist/urge_radius)</code>. These are the "puppet strings" — the only way the brain moves the body.</td></tr>
+</table>
+
+<div class="note"><b>Why it's a feed-forward net, not a loop.</b> Inside one frame the signal only flows forward: sense → hidden₁ → hidden₂ → motor. There is no recurrent connection between frames in the net itself; the "memory" comes from the world (the body keeps moving) and from weights that <i>persist</i> across frames as they learn.</div>
+
+<h2>The width H is not a knob — it's computed</h2>
+<p class="sub">Each brain gets a fixed <b>1024-float weight budget</b>. The three matrices (W1 = S×H, W2 = H×H, Wout = M×H) must fit inside it, so the hidden width is forced to be the largest integer ≤ 32 where <code>S·H + H² + M·H ≤ 1024</code>. More sense/motor neurons → a wider action space to express → the budget buys more hidden units.</p>
+<table>
+<tr><th>Senses S × Motors M</th><th>Hidden H</th><th>Budget used</th></tr>
+<tr><td>3 × 6 (few options)</td><td class="num">27</td><td class="num">972 / 1024</td></tr>
+<tr><td>7 × 17 (current baseline)</td><td class="num">22</td><td class="num">1012 / 1024</td></tr>
+<tr><td>12 × 24 (more options)</td><td class="num">18</td><td class="num">972 / 1024</td></tr>
+<tr><td>20 × 40 (many, shallow)</td><td class="num">13</td><td class="num">949 / 1024</td></tr>
+</table>
+
+<h2>Worked example — one tiny brain (S = 2, H = 3, M = 1)</h2>
+<p class="sub">To keep the arithmetic legible we shrink a brain to 2 senses, 3 hidden units per layer, and 1 motor. The white path in the diagram is exactly this: sense 0 → hidden₁[0] → hidden₂[0] → motor 0. Every weight below is a real value; nothing is symbolic.</p>
+
+<h3>Inputs — what the senses see</h3>
+<div class="kv"><span><b>x₀ (sense 0)</b> +0.800</span><span><b>x₁ (sense 1)</b> −0.350</span></div>
+
+<h3>Forward pass — weight by weight</h3>
+<table class="wg">
+<tr><th style="width:240px">Weight matrix (rows = target unit, cols = source)</th></tr>
+<tr><td><b>W1</b> — sense → hidden₁ &nbsp;<span class="sub" style="font-weight:400">(3 rows × 2 cols)</span></td></tr>
+<tr><td><table class="wg"><tr><th></th><th class="num">x0</th><th class="num">x1</th></tr><tr><td class="rowlab">h₁[0]</td><td class="num">+0.420</td><td class="num">-0.180</td></tr><tr><td class="rowlab">h₁[1]</td><td class="num">-0.300</td><td class="num">+0.550</td></tr><tr><td class="rowlab">h₁[2]</td><td class="num">+0.110</td><td class="num">+0.270</td></tr></table></td></tr>
+<tr><td><b>W2</b> — hidden₁ → hidden₂ &nbsp;<span class="sub" style="font-weight:400">(3 × 3)</span></td></tr>
+<tr><td><table class="wg"><tr><th></th><th class="num">h₁0</th><th class="num">h₁1</th><th class="num">h₁2</th></tr><tr><td class="rowlab">h₂[0]</td><td class="num">+0.350</td><td class="num">-0.220</td><td class="num">+0.400</td></tr><tr><td class="rowlab">h₂[1]</td><td class="num">-0.500</td><td class="num">+0.610</td><td class="num">-0.150</td></tr><tr><td class="rowlab">h₂[2]</td><td class="num">+0.200</td><td class="num">+0.120</td><td class="num">+0.330</td></tr></table></td></tr>
+<tr><td><b>Wout</b> — hidden₂ → motor &nbsp;<span class="sub" style="font-weight:400">(1 × 3)</span></td></tr>
+<tr><td><table class="wg"><tr><th></th><th class="num">h₂0</th><th class="num">h₂1</th><th class="num">h₂2</th></tr><tr><td class="rowlab">m[0]</td><td class="num">+0.600</td><td class="num">-0.450</td><td class="num">+0.280</td></tr></table></td></tr>
+</table>
+
+<p class="sub">Now flow the numbers through. Each unit = <code>tanh(Σ weight · input)</code>:</p>
+<table class="trace">
+<tr><th style="width:120px">Unit</th><th>Computation</th><th style="width:120px">Result</th></tr>
+<tr><td class="rowlab">h₁[0]</td><td class="expr">tanh( (+0.420)·(+0.800) + (-0.180)·(-0.350) ) = tanh( +0.3990 )</td><td class="num res">+0.379</td></tr><tr><td class="rowlab">h₁[1]</td><td class="expr">tanh( (-0.300)·(+0.800) + (+0.550)·(-0.350) ) = tanh( -0.4325 )</td><td class="num res">-0.407</td></tr><tr><td class="rowlab">h₁[2]</td><td class="expr">tanh( (+0.110)·(+0.800) + (+0.270)·(-0.350) ) = tanh( -0.0065 )</td><td class="num res">-0.006</td></tr><tr><td class="rowlab">h₂[0]</td><td class="expr">tanh( (+0.350)·(+0.379) + (-0.220)·(-0.407) + (+0.400)·(-0.006) ) = tanh( +0.2197 )</td><td class="num res">+0.216</td></tr><tr><td class="rowlab">h₂[1]</td><td class="expr">tanh( (-0.500)·(+0.379) + (+0.610)·(-0.407) + (-0.150)·(-0.006) ) = tanh( -0.4371 )</td><td class="num res">-0.411</td></tr><tr><td class="rowlab">h₂[2]</td><td class="expr">tanh( (+0.200)·(+0.379) + (+0.120)·(-0.407) + (+0.330)·(-0.006) ) = tanh( +0.0248 )</td><td class="num res">+0.025</td></tr><tr><td class="rowlab">m[0]</td><td class="expr">tanh( (+0.600)·(+0.216) + (-0.450)·(-0.411) + (+0.280)·(+0.025) ) = tanh( +0.3217 )</td><td class="num res">+0.311</td></tr>
+</table>
+<p>The single motor fires at <b>+0.311</b>. With the standard physics (<code>brain_gain = 1.5</code>, <code>urge_force = 0.2</code>) that becomes a drive of <code>0.311 × 1.5 = 0.467</code>, then scaled by distance falloff — the actual force on nearby same-color matter this frame.</p>
+
+<h3>Learning — how the weights change</h3>
+<p class="sub">When the brain's needs are not met, an aggregate <b>teach</b> signal is produced and a delta rule nudges every weight: <code>W += lr · teach · (activation on the back side)</code>, with <code>lr = 0.01</code>. For <code>teach = 0.3</code>:</code></p>
+<table class="trace">
+<tr><th style="width:200px">Weight updated</th><th>ΔW = lr · teach · activation</th><th style="width:130px">Change</th></tr>
+<tr><td class="rowlab">Wout[0][h₂₀]</td><td class="expr">0.01 · 0.3 · (+0.216)</td><td class="num res">+0.00065</td></tr><tr><td class="rowlab">W2[h₂₁][h₁₀]</td><td class="expr">0.01 · 0.3 · (+0.379)</td><td class="num res">+0.00114</td></tr><tr><td class="rowlab">W1[h₁₀][xₛ₀]</td><td class="expr">0.01 · 0.3 · (+0.800)</td><td class="num res">+0.00240</td></tr>
+</table>
+<p>That's the whole loop: senses read the body → two tanh layers mix it → a motor pushes the body → if the result didn't meet the brain's needs, every weight shifts a little. Repeat over thousands of frames and the weights settle into behavior.</p>
+
+<h2>Where this shows up in the results</h2>
+<p class="sub">Because the net is small and the budget fixed, its <b>authority is limited</b>: the E1 authority sweep found that cranking <code>brain_gain</code>/<code>urge_force</code> in the tested range barely changes behavior — the physics dominates. And because the weights are what persist, disrupting them (the D/A/L self-model tests) degrades the brain's <i>report</i> more than its <i>behavior</i>. See the <a href="../analysis/2026-12-01-report.html">Dec 1 report</a> and the <a href="puppet-experiment.html">perfect-puppet redesign</a> (which zeroes the body's own dynamics so only these "strings" move matter).</p>
+<p><a href="index.html">← Design index</a> · <a href="../theory/index.html">Theory →</a></p>
+</div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>
