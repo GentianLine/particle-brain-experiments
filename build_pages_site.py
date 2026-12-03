@@ -674,9 +674,9 @@ PLOTS = [
      [("panels", "6 headline results")]),
 
     ("h1_authority_sweep.png", "H1 — does more brain authority give a “sweet spot”?", "fail",
-     "Steady-state novelty N on the y-axis against total authority <code>a = urge_force × brain_gain</code> on the x-axis. Each line is one run walked across the 7×3 authority grid, so you can see how N moves as the two control knobs are cranked.",
-     "The theory (H1) predicted an inverted-U: novelty should peak at some intermediate authority and fall off either side. What you actually see is a flat field — N stays between about 0.6 and 1.8 with no systematic rise-then-fall, and a quadratic fit gives R²=0.003. The system sits in a <b>saturated regime</b>: the physics dominates, so authority in this range does not modulate behavior.",
-     [("quadratic R²", "0.003"), ("interior peak", "none over 104 points")]),
+     "Two panels of the same 7×3 sweep over <code>urge_force</code> (rows) and <code>brain_gain</code> (columns). Left: a heatmap of the mean steady-state novelty N in each cell (averaged across the 5 seeds), with the value and sample count shown. Right: every one of the 104 runs plotted as its own point, colored by seed — there are <b>no lines</b>, because each point is a separate independent run, not a time series.",
+     "The theory (H1) predicted an inverted-U: novelty should peak at some intermediate authority and fall off either side. Neither panel shows that. The heatmap has no dark “sweet spot” cell — values stay in a narrow band (about 1.04–1.36) with no rise-then-fall across either axis, and the right panel just shows each seed’s points clustering tightly within their own cell, flat from left to right and bottom to top. A quadratic fit over all points gives R²=0.003. The system sits in a <b>saturated regime</b>: the physics dominates, so authority in this range does not modulate behavior.",
+     [("cell mean N", "1.04–1.36 (flat)"), ("quadratic R²", "0.003"), ("interior peak", "none over 104 points")]),
 
     ("h2_triangle.png", "H2 — the trade-off triangle (and why it’s inverted)", "fail",
      "A 3-D scatter of every run, with <b>G</b> (intention–execution gap) on one axis, <b>P</b> (homeostasis) on another, and <b>N</b> (novelty) on the third. The predicted “triangle” would show the three quantities rising together in a stable corner.",
