@@ -161,6 +161,18 @@ footer{padding:26px 28px;color:var(--mut);font-size:12.5px;border-top:1px solid 
 @media(max-width:900px){.doc-layout{grid-template-columns:1fr}.toc{position:static;max-height:none}}
 """
 
+PLOT_CSS = """
+<style>
+.plot-row{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:30px;margin:26px 0;padding:20px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;align-items:start}
+.plot-fig{margin:0}
+.plot-fig img{width:100%;height:auto;display:block;background:#fff;border-radius:10px;padding:6px}
+.plot-txt h3{font-size:17px;margin:0 0 10px}
+.plot-txt p{font-size:14px;line-height:1.55;color:var(--fg);margin:8px 0}
+.plot-txt .kv{margin-top:12px}
+@media(max-width:820px){.plot-row{grid-template-columns:1fr;gap:16px}}
+</style>
+"""
+
 LIGHTBOX_JS = """
 <script>
 document.addEventListener('click',function(e){
@@ -650,17 +662,58 @@ def build_all_tasks():
             + "".join(cards))
     (DOCS / "screenshots" / "all-tasks.html").write_text(page("All tasks", "../", body))
 
+# Each entry: (file, title, verdict, what_shows, how_to_read, key_numbers[list of (label,value)])
+# verdict is 'pass' | 'fail' | 'null' | None
 PLOTS = [
-    ("analysis_overview.png", "Analysis overview — the main results at a glance."),
-    ("h1_authority_sweep.png", "H1 — authority sweep: novelty vs urge_force / brain_gain (no inverted U found)."),
-    ("h2_triangle.png", "H2 — trade-off triangle: N, G, P across runs (N–G anti-correlation visible)."),
-    ("h3_autonomy.png", "H3 — body autonomy: novelty collapses as the interaction matrix is zeroed (PASS)."),
-    ("h4_drift.png", "H4 — environmental generativity: novelty vs drift strength."),
-    ("h4_drift_late.png", "H4 — late-window readout of drift runs."),
-    ("h4_drift_trajectories.png", "H4 — per-run N(t) trajectories under drift."),
-    ("h6_learning_trajectories.png", "H6 — learning-rate trajectories (frozen vs learned)."),
-    ("l4_ood.png", "L4 — out-of-distribution generalization under physics perturbation (PASS)."),
-    ("methodology_diagnostics.png", "Methodology diagnostics (convergence, seed stability)."),
+    ("analysis_overview.png", "Key results at a glance (Nov 28 composite)", None,
+     "Six panels in one figure, one per headline result from the first powered dataset: the E4 disruption dose-response, the E1 authority grid as a heatmap, the H2 N–G anti-correlation scatter, base-run N(t) by seed, the L4/E3 force-factor activation curve, and the D2 intact-vs-disrupted speed trajectories.",
+     "Treat this as the index card for the whole project. Each panel is a mini-plot of one hypothesis; read them together to see which effects are clean (E4, force-factor) and which are flat (the authority grid shows no trend).",
+     [("panels", "6 headline results")]),
+
+    ("h1_authority_sweep.png", "H1 — does more brain authority give a “sweet spot”?", "fail",
+     "Steady-state novelty N on the y-axis against total authority <code>a = urge_force × brain_gain</code> on the x-axis. Each line is one run walked across the 7×3 authority grid, so you can see how N moves as the two control knobs are cranked.",
+     "The theory (H1) predicted an inverted-U: novelty should peak at some intermediate authority and fall off either side. What you actually see is a flat field — N stays between about 0.6 and 1.8 with no systematic rise-then-fall, and a quadratic fit gives R²=0.003. The system sits in a <b>saturated regime</b>: the physics dominates, so authority in this range does not modulate behavior.",
+     [("quadratic R²", "0.003"), ("interior peak", "none over 104 points")]),
+
+    ("h2_triangle.png", "H2 — the trade-off triangle (and why it’s inverted)", "fail",
+     "A 3-D scatter of every run, with <b>G</b> (intention–execution gap) on one axis, <b>P</b> (homeostasis) on another, and <b>N</b> (novelty) on the third. The predicted “triangle” would show the three quantities rising together in a stable corner.",
+     "Instead the cloud is dominated by a single strong relationship: as G gets larger, N tends to get <i>smaller</i>. The multi-seed correlation is corr(N,G)=−0.719 — novelty tracks <b>success</b>, not error. That inverts the predicted triangle and is the dataset’s most reproducible structural fact.",
+     [("corr(N,G)", "−0.719"), ("corr(P,G)", "+0.628"), ("partial corr(N,P|G)", "−0.384")]),
+
+    ("h3_autonomy.png", "H3 — is the body’s independence what creates the gap?", "pass",
+     "Steady-state N against <code>force_factor</code> (0 → 1). force_factor scales the body’s own autonomous matter dynamics, so this directly tests whether the body — not the controller — is the source of novelty.",
+     "The result is a clean near-linear ramp: zeroing the interaction matrix collapses N to exactly 0, and restoring it brings N back up to ~0.96. The gap is created by the <b>body’s</b> independence, not by the controller being weak — the structural core holds on its cleanest test.",
+     [("N at ff=1.0", "0.96"), ("N at ff=0.2", "0.21"), ("collapse ratio", "0")]),
+
+    ("h4_drift.png", "H4 — does a drifting world sustain novelty?", "fail",
+     "Steady-state N against <code>drift_strength</code> (how fast the environment changes, 0 → 0.1). The hypothesis (H4) was that environmental complexity is needed to keep generating new behavior.",
+     "The line goes monotonically <b>down</b> as drift increases — a drifting world actually <i>reduces</i> novelty rather than sustaining it. As specified H4 fails, but the honest null says something stronger: intrinsic dynamics already sustain novelty, so growth does not need a drifting world.",
+     [("static late-N", "1.13 (no decay)")]),
+
+    ("h4_drift_late.png", "H4 — drift, measured in the steady-state window", "fail",
+     "The same drift family as the previous plot, but read out only in the <b>late window</b> (after transients have settled) so short-lived effects can’t be mistaken for sustained behavior.",
+     "It confirms the monotone decline: even when you wait for the run to settle, more drift means less steady-state novelty. This is what makes H4 a robust null rather than a transient artifact.",
+     [("trend", "monotone down with σ")]),
+
+    ("h4_drift_trajectories.png", "H4 — N(t) over time under each drift level", None,
+     "Novelty N on the y-axis against sampled frame, with one line per drift strength: 0.0 (blue), 0.02 (orange), 0.05 (green), 0.1 (red). You can watch each run evolve rather than just its final value.",
+     "All four lines rise through an early transient and then stay noisy around N≈1 for the rest of the run — novelty does <b>not</b> decay to a fixed repertoire even over thousands of frames. The differences between drift levels are modest in the time series, which is why the steady-state readout (previous two plots) is the sharper test.",
+     [("behavior", "no decay to a fixed repertoire")]),
+
+    ("h6_learning_trajectories.png", "H6 — does learning keep novelty growing?", "fail",
+     "Novelty N over time for three learning rates: <code>lr=0.0</code> (frozen brain, blue), <code>lr=0.001</code> (orange), and <code>lr=0.01</code> (green). The question is whether a learning brain sustains more novelty than one that never updates.",
+     "All three stay noisy and comparable; the frozen brain actually ties or slightly beats the learned ones on late-run N (1.22 vs 1.15 at lr=0.01). Learning does <b>not</b> sustain growth here — if anything it makes the policy a little more conservative.",
+     [("late-N lr=0", "1.22"), ("late-N lr=0.01", "1.15")]),
+
+    ("l4_ood.png", "L4 — did it learn the law, or just memorize?", "pass",
+     "Steady-state N against a <code>physics perturbation delta</code> (how much the underlying physics is changed, 0 → ~0.75). This is an out-of-distribution test: if the brain only memorized trajectories, perturbing the physics should break it abruptly.",
+     "N degrades <b>smoothly and monotonically</b> as the perturbation grows (roughly linear, R²=0.97), rather than collapsing at a threshold. That smooth degradation is the signature of having learned the governing law instead of memorizing specific trajectories.",
+     [("linear fit R²", "0.97")]),
+
+    ("methodology_diagnostics.png", "Methodology diagnostics — convergence & seed stability", None,
+     "Diagnostics that don’t test a hypothesis but check whether the measurements are trustworthy: do runs converge, and is the result stable across seeds? Convergence and per-seed variance determine how much statistical power each test has.",
+     "This is where you see why some tests are “under-powered”: roughly 40% of seeds (e.g. base_s8) show high variance / no convergence within the run length, while the others settle to CV&lt;0.05. Where a seed is unstable, treat that test’s numbers as directional rather than definitive — which is exactly why the Dec 1 pass re-ran everything with 5 seeds and longer runs.",
+     [("unstable seeds", "~40% (e.g. base_s8 CV≈0.44)")]),
 ]
 
 def build_data_index():
@@ -692,19 +745,59 @@ def build_data_index():
         d = FAMILY_DESC.get(fam, "")
         html_rows.append(f'<tr><th rowspan="{len(groups[fam])}" style="vertical-align:top"><a href="../screenshots/all-tasks.html">{esc(fam)}</a><div class="sub" style="font-weight:400;font-size:12px">{esc(d)}</div></th>'
                          + "".join(f'<tr><td><a href="../screenshots/{t}.html">{t}</a></td><td>{s}</td><td>{ss}</td><td style="font-size:12px">{lk}</td></tr>' for (_, t, s, ss, lk) in groups[fam]))
-    plots = "".join(f'<figure style="margin:0 16px 16px 0;width:340px"><img src="plots/{p}" alt="{esc(p)}" loading="lazy"><figcaption style="font-size:12.5px;color:var(--mut)">{esc(c)}</figcaption></figure>' for p, c in PLOTS if (DOCS / "data/plots" / p).exists())
+    def verdict_badge(v):
+        if v == "pass": return '<span class="badge pass">PASS</span>'
+        if v == "fail": return '<span class="badge fail">FAIL as specified</span>'
+        return ''
+
+    plot_rows = []
+    for p, title, verdict, what_shows, how_to_read, nums in PLOTS:
+        if not (DOCS / "data/plots" / p).exists():
+            continue
+        kv = ''.join(f'<span><b>{esc(l)}</b> {esc(vv)}</span>' for l, vv in nums)
+        plot_rows.append(
+            f'<div class="plot-row">'
+            f'<figure class="plot-fig"><img src="plots/{p}" alt="{esc(title)}" loading="lazy"></figure>'
+            f'<div class="plot-txt">'
+            f'<h3>{esc(title)} {verdict_badge(verdict)}</h3>'
+            f'<p><b>What it shows.</b> {what_shows}</p>'
+            f'<p><b>How to read it.</b> {how_to_read}</p>'
+            f'<div class="kv">{kv}</div>'
+            f'</div></div>')
+    plots = "".join(plot_rows)
+
     n_csv = len(list((DOCS / "data/metrics").glob("*.csv")))
     n_npz = len(list((DOCS / "data/tasks").glob("*/metrics.npz")))
+
+    file_cards = [
+        ("metrics.csv", "The compact metric series: N, G, P, F, speed, momentum sampled every 5 frames. This is what the analysis actually reads — a few MB per task."),
+        ("metrics.npz", "The same series in NumPy form plus metadata (frame counts, sampling interval, run config). Used when you want to load arrays directly rather than parse CSV."),
+        ("telemetry.csv", "Raw per-frame channel values before the compact metrics are computed — useful for debugging a metric or checking a single frame by hand."),
+        ("config.json", "The full run parameters: seed, particle count, brain sizes, force/authority settings, and every physics knob. Two runs with different configs are directly comparable."),
+        ("manifest.json", "Provenance record: the exact config + seed + git hash + version that produced the run, so any result can be reproduced bit-for-bit."),
+    ]
+    file_cards_html = ''.join(
+        f'<div class="card"><div class="t">{esc(n)}</div><div class="d">{esc(d)}</div></div>' for n, d in file_cards)
+
     body = f"""
 <h1>Data & metrics</h1>
-<p class="sub">Compact per-task records: <b>metrics CSV</b> (N, G, P, F, speed, momentum at sampling interval 5), <b>npz</b> (same series in numpy form + metadata), <b>telemetry</b> (per-frame raw channel values), <b>config</b> (run parameters) and <b>manifest</b>. {n_csv} CSVs, {n_npz} npz records. <a href="summary.json">summary.json ↓</a> — per-test verdicts for the full dataset.</p>
-<div class="note"><b>Reading the metrics:</b> <b>N</b> = novelty (spatial entropy change of the matter field) · <b>G</b> = intention–execution gap (aggregate drive error between what the brain commands and what the body does) · <b>P</b> = homeostatic efficiency · <b>F</b> = free-energy-like aggregate drive error · <b>speed</b> = mean particle speed. Caveat: all runs are one computation — positive results are necessary evidence for the structural dynamics; nothing here establishes consciousness (theory §17).</div>
+<p class="sub">Every task keeps a small set of compact records plus key-frame screenshots. This page explains what each record is, shows the analysis plots (one per hypothesis, with an explainer), and lists every task with links to its files.</p>
+
+<h2>What each file is</h2>
+<div class="cards">{file_cards_html}</div>
+<p class="sub" style="margin-top:14px">There are <b>{n_csv} metrics CSVs</b> and <b>{n_npz} npz records</b> in this archive. <a href="summary.json">summary.json ↓</a> holds the per-test verdicts for the full dataset.</p>
+
+<div class="note"><b>Reading the metrics:</b> <b>N</b> = novelty (spatial entropy change of the matter field — how much new structure is forming) · <b>G</b> = intention–execution gap (aggregate drive error between what the brain commands and what the body actually does) · <b>P</b> = homeostatic efficiency (how well needs are met) · <b>F</b> = free-energy-like aggregate drive error · <b>speed</b> = mean particle speed. The single most important structural fact is the <b>N–G anti-correlation</b>: novelty tracks <i>success</i>, not error.<br><span style="color:var(--hi)"><b>Caveat:</b></span> all runs are one computation — positive results are necessary evidence for the structural dynamics; nothing here establishes consciousness (theory §17).</div>
+
 <h2>Analysis plots</h2>
-<div style="display:flex;flex-wrap:wrap">{plots}</div>
+<p class="sub">One figure per hypothesis. Each plot stands on its own line with a short explainer: what it shows, how to read it, and the key number that drives the verdict.</p>
+{plots}
+
 <h2>All tasks</h2>
+<p class="sub">Every task in the dataset, grouped by experiment family. “Shots” links to the per-task screenshot page; the file links download each compact record for that run.</p>
 <table><tr><th style="width:200px">Task</th><th style="width:60px">Seed</th><th style="width:50px">Shots</th><th>Files</th></tr>{''.join(html_rows)}</table>
 """
-    (DOCS / "data" / "index.html").write_text(page("Data & metrics", "../", body))
+    (DOCS / "data" / "index.html").write_text(page("Data & metrics", "../", body, extra_head=PLOT_CSS))
 
 VERDICTS = [
     ("H3_body_autonomy", True, "Novelty collapses to 0 when the interaction matrix is zeroed — the gap is created by the body's independence."),
