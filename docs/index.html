@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somatic Coupling Experiments — particle-brain experiments</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav class="topnav"><a href="index.html">🏠 Home</a><a href="analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="analysis/index.html">📈 Analysis</a><a href="design/index.html">🧪 Design</a><a href="screenshots/index.html">🔦 Screenshots</a><a href="screenshots/highlights.html">✨ Highlights</a><a href="data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page">
+<h1>particle-brain — Somatic Coupling Experiments</h1>
+<p class="sub">A particle-life world with <b>12 emergent brains</b>: free-drifting neurons clump into ring-shaped brains over ~2,000 frames and ride on top of a 20,000-particle body. The experiment set tests the <b>somatic-coupling theory</b> — does the brain's internal state *track* its body, what is that tracking made of, and what happens when you damage it? Every run renders key-frame screenshots; every task keeps a compact metric record (N, G, P, F, speed).</p>
+
+<div class="note"><b>Single-substrate caveat</b> (theory §13/§17): all runs are one computation. Positive results are *necessary* evidence for the structural dynamics — <b>no result here establishes consciousness.</b></div>
+
+<h2>Start here</h2>
+<div class="cards">
+<a class="card" href="analysis/2026-12-01-report.html"><div class="t">📊 Latest results report (Dec 1)</div><div class="d">159 ok tasks, seeds 7–11. Verdicts for all 17 tests and the reading of each main result.</div></a>
+<a class="card" href="screenshots/index.html"><div class="t">🔦 Screenshot gallery</div><div class="d">All key-frame renders in one filterable grid, each with its per-frame metrics. Click to zoom.</div></a>
+<a class="card" href="screenshots/highlights.html"><div class="t">✨ Highlights</div><div class="d">The frames that best make the results visible — brain emergence, controller removed, disruption comparisons.</div></a>
+<a class="card" href="design/index.html"><div class="t">🧪 Design documents</div><div class="d">M-family metabolic complexity and the 'perfect puppet' redesign — hypotheses and mechanisms.</div></a>
+<a class="card" href="analysis/index.html"><div class="t">📈 Analysis timeline</div><div class="d">Nov 27 → Nov 28 → Dec 1: how the readings evolved, with the current verdict table.</div></a>
+<a class="card" href="data/index.html"><div class="t">🗂️ Data & metrics</div><div class="d">Per-task CSV/npz/telemetry/config downloads, analysis plots, and summary.json.</div></a>
+</div>
+
+<h2>Headline results (Dec 1)</h2>
+<div class="cards">
+<div class="card"><div class="t"><span class="badge pass">PASS ×6</span> structural & diagnostic tests</div><div class="d">H3 body autonomy · J2 reflexivity floor · A1 report/dynamics dissociation · L0 linear probe (speed R²=0.989) · L2 latent dynamics (spectral corr 0.799) · L4 OOD generalization.</div></div>
+<div class="card"><div class="t"><span class="badge fail">FAIL ×11</span> generative & self-model tests</div><div class="d">No authority inverted-U (H1), no trade-off triangle (H2), no learning-sustains growth (H6), no free-energy minimum (J1), and all five self-model-amplification tests (D1, D2, A2, A3, L1).</div></div>
+<div class="card"><div class="t">🔁 The N–G anti-correlation</div><div class="d">corr(N, G) = <b>−0.719</b> multi-seed: novelty tracks <i>success</i>, not error. The system explores when it's doing well — the dataset's most reproducible structural fact and the strongest candidate for revising the theory.</div></div>
+</div>
+
+<h2>The dataset</h2>
+<p class="sub">Protocol v2: seeds <b>7–11</b>; standard runs 20,000 frames; long runs 50,000 frames (a1/d1/d2); sampling interval 5. 221 tasks with configs in this archive.</p>
+<table><tr><th style="width:180px">Family</th><th style="width:70px">Runs</th><td>What it tests</td></tr><tr><td><a href="screenshots/all-tasks.html">e1</a></td><td>104</td><td style="font-size:12.5px">E1 — authority sweep: urge_force × brain_gain grid (inverted-U test for novelty).</td></tr><tr><td><a href="screenshots/all-tasks.html">m_</a></td><td>21</td><td style="font-size:12.5px">M-family — metabolic complexity: brain size (motors/senses) × food constraint.</td></tr><tr><td><a href="screenshots/all-tasks.html">a1</a></td><td>5</td><td style="font-size:12.5px">A1 — report/dynamics dissociation under self-model disruption (does the internal *report* degrade more than behavior?).</td></tr><tr><td><a href="screenshots/all-tasks.html">auton_a10g6</a></td><td>5</td><td style="font-size:12.5px">Autonomy control a10g6 — same authority as the a10g6 puppet, but full autonomous matter dynamics.</td></tr><tr><td><a href="screenshots/all-tasks.html">auton_a8g5</a></td><td>5</td><td style="font-size:12.5px">Autonomy control a8g5 — same authority as the a8g5 puppet, but full autonomous matter dynamics.</td></tr><tr><td><a href="screenshots/all-tasks.html">base</a></td><td>5</td><td style="font-size:12.5px">Control run — no perturbations. The reference world: particle-life matter with 12 emergent brains.</td></tr><tr><td><a href="screenshots/all-tasks.html">d1_brief</a></td><td>5</td><td style="font-size:12.5px">D1 brief — brief self-model disruption, then re-engagement after damage.</td></tr><tr><td><a href="screenshots/all-tasks.html">d1_ctrl</a></td><td>5</td><td style="font-size:12.5px">D1 control — drive-persistence baseline after neuron damage.</td></tr><tr><td><a href="screenshots/all-tasks.html">d1_persist</a></td><td>5</td><td style="font-size:12.5px">D1 persist — persistent self-model disruption, then re-engagement after damage.</td></tr><tr><td><a href="screenshots/all-tasks.html">d2_disrupt</a></td><td>5</td><td style="font-size:12.5px">D2 disrupt — same blockage with a disrupted brain (does the self-model protect flexibility?).</td></tr><tr><td><a href="screenshots/all-tasks.html">deadbody</a></td><td>5</td><td style="font-size:12.5px">Puppet experiment: dead body — electrical signaling disabled AND autonomous matter rules zeroed (a non-functioning body control).</td></tr><tr><td><a href="screenshots/all-tasks.html">j1_desat_bg0</a></td><td>5</td><td style="font-size:12.5px">J1 desaturated — brain_gain=0 + neuron damage: controller removed, aggregate drive error F held high.</td></tr><tr><td><a href="screenshots/all-tasks.html">j1_desat_drift</a></td><td>5</td><td style="font-size:12.5px">J1 desaturated + drifting world (environmental drift on top of the desaturated regime).</td></tr><tr><td><a href="screenshots/all-tasks.html">j1_sat</a></td><td>5</td><td style="font-size:12.5px">J1 saturated regime — controller satisfied, free energy F expected low.</td></tr><tr><td><a href="screenshots/all-tasks.html">puppet_a10g6</a></td><td>5</td><td style="font-size:12.5px">Perfect puppet a10g6 — autonomous matter rules zeroed, brain 'strings' active at urge_force=10 / brain_gain=6.</td></tr><tr><td><a href="screenshots/all-tasks.html">puppet_a8g5</a></td><td>5</td><td style="font-size:12.5px">Perfect puppet a8g5 — autonomous matter rules zeroed, brain 'strings' active at urge_force=8 / brain_gain=5.</td></tr><tr><td><a href="screenshots/all-tasks.html">d2_intact</a></td><td>4</td><td style="font-size:12.5px">D2 intact — repertoire diversity under motor blockage (intact brain).</td></tr><tr><td><a href="screenshots/all-tasks.html">e4</a></td><td>4</td><td style="font-size:12.5px">E4 — self-model disruption strength (dose-response on N/G/P/speed).</td></tr><tr><td><a href="screenshots/all-tasks.html">l4</a></td><td>4</td><td style="font-size:12.5px">L4 — out-of-distribution generalization under physics perturbation.</td></tr><tr><td><a href="screenshots/all-tasks.html">e3</a></td><td>3</td><td style="font-size:12.5px">E3 — force-factor sweep (body-autonomy axis of the physics).</td></tr><tr><td><a href="screenshots/all-tasks.html">e5</a></td><td>3</td><td style="font-size:12.5px">E5 — weight drift in the brain.</td></tr><tr><td><a href="screenshots/all-tasks.html">e6</a></td><td>3</td><td style="font-size:12.5px">E6 — learning-rate comparison (frozen vs learned brain).</td></tr><tr><td><a href="screenshots/all-tasks.html">j2</a></td><td>3</td><td style="font-size:12.5px">J2 — reflexivity floor: does the intention–execution gap close as brain gain grows?</td></tr><tr><td><a href="screenshots/all-tasks.html">_calib</a></td><td>1</td><td style="font-size:12.5px">Calibration run (not part of the hypothesis tests).</td></tr><tr><td><a href="screenshots/all-tasks.html">l1</a></td><td>1</td><td style="font-size:12.5px">L1 — one-shot latent kick: causal intervention, looking for self-corrective decay.</td></tr></table>
+
+<h2>How to read the images</h2>
+<p class="sub">Each screenshot is a 900 px render of the full 1000×1000 world at one frame. <b>Matter particles</b> (~20k, 7 colors) make up the body; over time they organize into dense halos and filaments around the brains — that organization is what novelty N measures. <b>Brains</b> are the ring-shaped objects: pink/red urge core, orange motor-neuron ring, purple/green sense halos. Frame-0 images show diffuse matter; later frames show distinct brain objects. Metrics per frame: <b>N</b> novelty · <b>G</b> intention–execution gap · <b>P</b> homeostasis · <b>speed</b>.</p>
+<p><a href="screenshots/index.html">→ open the gallery</a> · <a href="data/index.html">→ all the data</a> · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">→ source repo</a></p>
+</div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

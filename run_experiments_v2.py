@@ -198,7 +198,7 @@ def build_run_cmd(binary: Path, cfg_path, seed, frames, out,
 DEFAULTS = {
     "sim_width": 1000.0, "sim_height": 1000.0, "num_particles": 20000, "particle_size": 2.0,
     "num_types": 7, "wall_mode": "Wrap", "cell_subdivisions": 2,
-    "force_factor": 1.0, "friction_factor": 0.3, "repel": 1.0, "magnetic_strength": 0.0,
+    "force_factor": 1.0, "matter_rule_scale": 1.0, "friction_factor": 0.3, "repel": 1.0, "magnetic_strength": 0.0,
     "rules_option": 0, "position_option": 0, "min_radius_range": [12, 24], "max_radius_range": [32, 64],
     "electrical_enabled": True, "num_brains": 12, "num_neurons": 80, "urge_radius": 45.0,
     "neuron_radius": 30.0, "urge_force": 0.2, "brain_gain": 1.5, "brain_learn_rate": 0.01,
@@ -293,6 +293,55 @@ def build_tasks(args) -> list[Task]:
         for ff in [1.0, 0.2, 0.0]:
             add(Task(f"e3_ff{ff}_s{s}", "e3", base_cfg(force_factor=ff), seed=s,
                      params={"force_factor": ff}))
+
+    # --- PP / H3 (REDESIGNED): perfect-puppet body-autonomy ablation -----------
+    # Replaces the broken force_factor=0 test (which zeroed ALL force -> a frozen corpse).
+    # `matter_rule_scale` scales ONLY the matter<->matter rule block (the body's autonomous
+    # dynamics / morphism engine); brain motor-actuation reads neuronMods, NOT the matrix, so
+    # it stays active. That gives a genuine GAPLESS-MOVING puppet: the body moves only when the
+    # brain pulls it, with no self-organizing structure of its own.
+    #   puppet : autonomy OFF, brain ON  -> gapless moving body (the missing clean H3)
+    #   auton  : autonomy ON,  brain ON  -> control at identical authority
+    #   deadbody:autonomy OFF, brain OFF -> frozen validation arm (isolation check)
+    # Tuning (from smoke test) makes the puppet visibly alive: default urge_radius=30/force=0.2/
+    # gain=1.5 is too local + damped; 150/10/6 with friction 0.15 gives clear brain "string" halos.
+    PP_TUNE = {"urge_radius": 150.0, "friction_factor": 0.15}
+    PP_AUTH = [(8.0, 5.0), (10.0, 6.0)]   # both in the "puppet is alive" range
+    for s in seeds:
+        for (uf, bg) in PP_AUTH:
+            a = round(uf * bg, 4)
+            add(Task(f"puppet_a{int(uf)}g{int(bg)}_s{s}", "puppet",
+                     base_cfg(matter_rule_scale=0.0, urge_force=uf, brain_gain=bg, **PP_TUNE),
+                     seed=s, params={"regime": "puppet", "matter_rule_scale": 0.0,
+                                    "urge_force": uf, "brain_gain": bg, "authority": a}))
+            add(Task(f"auton_a{int(uf)}g{int(bg)}_s{s}", "auton",
+                     base_cfg(matter_rule_scale=1.0, urge_force=uf, brain_gain=bg, **PP_TUNE),
+                     seed=s, params={"regime": "auton", "matter_rule_scale": 1.0,
+                                    "urge_force": uf, "brain_gain": bg, "authority": a}))
+        # frozen validation arm (brain OFF; authority irrelevant) - one per seed
+        add(Task(f"deadbody_s{s}", "deadbody",
+                 base_cfg(matter_rule_scale=0.0, electrical_enabled=False,
+                          urge_force=PP_AUTH[-1][0], brain_gain=PP_AUTH[-1][1], **PP_TUNE),
+                 seed=s, params={"regime": "deadbody", "matter_rule_scale": 0.0, "brain": False}))
+
+        # --- Task 2 (deeper): is *plasticity* (learning) what sustains novelty, or just the
+        #     brain's ongoing actuation? Same puppet/auton arms with brain_learn_rate=0.
+        #     If N stays ~equal to the learnable arm, novelty comes from fixed-brain actuation,
+        #     not adaptive dynamics. (Optional; run with --only puppet,auton -> missing-first.)
+        for (uf, bg) in PP_AUTH:
+            a = round(uf * bg, 4)
+            add(Task(f"puppet_nl_a{int(uf)}g{int(bg)}_s{s}", "puppet",
+                     base_cfg(matter_rule_scale=0.0, urge_force=uf, brain_gain=bg,
+                              brain_learn_rate=0.0, **PP_TUNE),
+                     seed=s, params={"regime": "puppet_nl", "matter_rule_scale": 0.0,
+                                    "urge_force": uf, "brain_gain": bg, "authority": a,
+                                    "learn_rate": 0.0}))
+            add(Task(f"auton_nl_a{int(uf)}g{int(bg)}_s{s}", "auton",
+                     base_cfg(matter_rule_scale=1.0, urge_force=uf, brain_gain=bg,
+                              brain_learn_rate=0.0, **PP_TUNE),
+                     seed=s, params={"regime": "auton_nl", "matter_rule_scale": 1.0,
+                                    "urge_force": uf, "brain_gain": bg, "authority": a,
+                                    "learn_rate": 0.0}))
 
     # --- E4 / H4: environmental drift ----------------------------------------
     for s in seeds:

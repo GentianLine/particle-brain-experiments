@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>deadbody_s10 — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page">
+<div class="crumb"><a href="index.html">Screenshot gallery</a> / <a href="all-tasks.html">All tasks</a> / deadbody_s10</div>
+<h1><span class="badge fam">deadbody</span> deadbody_s10 <span style="color:var(--mut);font-weight:400;font-size:16px">(seed 10)</span></h1>
+<p class="sub">Puppet experiment: dead body — electrical signaling disabled AND autonomous matter rules zeroed (a non-functioning body control).</p>
+<div class="kv"><span><b>force_factor</b> 1.0</span><span><b>matter_rule_scale</b> 0</span><span><b>urge_force</b> 10</span><span><b>brain_gain</b> 6</span></div>
+<div style="margin:8px 0 4px;font-size:13.5px"><a href="../data/tasks/deadbody_s10/telemetry.csv">telemetry ↓</a> · <a href="../data/tasks/deadbody_s10/config.json">config.json ↓</a> · <a href="../data/tasks/deadbody_s10/manifest.json">manifest.json ↓</a></div>
+<div class="grid-imgs">
+<div class="frame-card"><img zoom src="../assets/screenshots/deadbody_s10/frame_000000.png" alt="deadbody_s10 frame 0">
+<div class="frame-meta">frame <b>0</b><div class="kv" style="margin-top:6px"><span style='color:var(--mut)'>metrics not salvaged for this frame</span></div></div></div>
+<div class="frame-card"><img zoom src="../assets/screenshots/deadbody_s10/frame_005000.png" alt="deadbody_s10 frame 5000">
+<div class="frame-meta">frame <b>5,000</b><div class="kv" style="margin-top:6px"><span style='color:var(--mut)'>metrics not salvaged for this frame</span></div></div></div>
+<div class="frame-card"><img zoom src="../assets/screenshots/deadbody_s10/frame_010000.png" alt="deadbody_s10 frame 10000">
+<div class="frame-meta">frame <b>10,000</b><div class="kv" style="margin-top:6px"><span style='color:var(--mut)'>metrics not salvaged for this frame</span></div></div></div>
+<div class="frame-card"><img zoom src="../assets/screenshots/deadbody_s10/frame_015000.png" alt="deadbody_s10 frame 15000">
+<div class="frame-meta">frame <b>15,000</b><div class="kv" style="margin-top:6px"><span style='color:var(--mut)'>metrics not salvaged for this frame</span></div></div></div>
+<div class="frame-card"><img zoom src="../assets/screenshots/deadbody_s10/frame_019999.png" alt="deadbody_s10 frame 19999">
+<div class="frame-meta">frame <b>19,999</b><div class="kv" style="margin-top:6px"><span style='color:var(--mut)'>metrics not salvaged for this frame</span></div></div></div></div>
+<p><a href="index.html">← full interactive gallery</a> · <a href="highlights.html">curated highlights</a> · <a href="../analysis/2026-12-01-report.html">results report</a></p>
+</div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

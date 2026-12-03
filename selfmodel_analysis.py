@@ -410,10 +410,74 @@ def analyze_m(per_task):
                  "(WEIGHT_BUDGET=1024 means more neurons → smaller hidden layer H).")}}
 
 
+def _steady(m: dict, key: str, frac: float = 0.3) -> float:
+    """Late-window mean of a metric series (ignoring NaN). Local copy so this module stays standalone."""
+    a = np.asarray(m[key], float)
+    seg = a[int((1.0 - frac) * a.shape[0]):]
+    seg = seg[~np.isnan(seg)]
+    return float(np.mean(seg)) if seg.size else float("nan")
+
+
+def analyze_puppet(per_task):
+    """PP / H3 (REDESIGNED): does removing body autonomy (a gapless MOVING puppet) reduce novelty?
+
+    Compare steady N of `puppet` (matter_rule_scale=0, brain ON) vs `auton` (matter_rule_scale=1,
+    brain ON) at IDENTICAL authority. The gate is speed isolation: the puppet must be clearly moving
+    (>> the frozen `deadbody` arm) yet a fraction of autonomous activity - proving we isolated
+    autonomy, not all motion. If N_auton > N_puppet while both move, autonomy is doing something;
+    if N is the same, autonomy does not generate novelty (confounded by the speed difference,
+    which is reported alongside so it can be judged).
+    Returns a verdict entry or None.
+    """
+    from collections import defaultdict
+    pupN = defaultdict(list); autN = defaultdict(list)
+    pupS = defaultdict(list); autS = defaultdict(list)
+    for m, t in _cond(per_task, "puppet"):
+        a = t.params.get("authority"); pupN[a].append(_steady(m, "N")); pupS[a].append(_steady(m, "speed"))
+    for m, t in _cond(per_task, "auton"):
+        a = t.params.get("authority"); autN[a].append(_steady(m, "N")); autS[a].append(_steady(m, "speed"))
+    deadS = [_steady(m, "speed") for m, _ in _cond(per_task, "deadbody")]
+    if not pupN or not autN:
+        return None
+    common = sorted(set(pupN) & set(autN), reverse=True)
+    if not common:
+        return None
+    prim = common[0]   # highest shared authority
+
+    def _mean(xs):
+        xs = [x for x in xs if not np.isnan(x)]
+        return float(np.mean(xs)) if xs else float("nan")
+
+    Np, Na = _mean(pupN[prim]), _mean(autN[prim])
+    sp_pup, sp_aut = _mean(pupS[prim]), _mean(autS[prim])
+    sp_dead = _mean(deadS)
+    iso_ok = (not np.isnan(sp_dead)) and (sp_pup > 5 * max(sp_dead, 1e-6)) and (sp_aut > 2 * sp_pup)
+    n_ratio = Na / Np if Np > 1e-9 else float("inf")
+    # gap: expect G_auton > G_puppet (removing autonomy closes the intention-execution gap)
+    allG_pup = [_steady(m, "G") for m, _ in _cond(per_task, "puppet")]
+    allG_aut = [_steady(m, "G") for m, _ in _cond(per_task, "auton")]
+    Gp, Ga = _mean(allG_pup), _mean(allG_aut)
+    # pass: autonomy raises novelty while isolation holds (both regimes genuinely moving)
+    passed = bool(iso_ok and not np.isnan(Na) and not np.isnan(Np) and Na > 1.2 * Np)
+    note = ("PASS if, at equal authority, the gapless MOVING puppet has LOWER steady novelty than "
+           "the autonomous body (autonomy is generative). Gate: speed_puppet >> frozen deadbody but "
+           "<< autonomous (isolation). n_ratio=N_auton/N_puppet; speed ratio reported so a large "
+           "speed gap can be judged as a possible activity confound.")
+    return {"PP_puppet_autonomy": {
+        "authority": prim,
+        "N_puppet": Np, "N_autonomous": Na, "N_ratio_auton_over_puppet": n_ratio,
+        "speed_puppet": sp_pup, "speed_autonomous": sp_aut, "speed_deadbody": sp_dead,
+        "G_puppet": Gp, "G_autonomous": Ga, "gap_closed_under_puppet": (Ga - Gp) if not (np.isnan(Ga) or np.isnan(Gp)) else float("nan"),
+        "isolation_ok": bool(iso_ok),
+        "pass": passed,
+        "note": note,
+    }}
+
+
 def run_selfmodel(per_task):
     """Run all self-modeling analyses; return a dict of verdict entries to merge into summary."""
     out = {}
-    for fn in (analyze_d1, analyze_a1, analyze_a3, analyze_d2, analyze_l1, analyze_m):
+    for fn in (analyze_d1, analyze_a1, analyze_a3, analyze_d2, analyze_l1, analyze_m, analyze_puppet):
         try:
             r = fn(per_task)
         except Exception as e:  # never let one analysis kill the whole run

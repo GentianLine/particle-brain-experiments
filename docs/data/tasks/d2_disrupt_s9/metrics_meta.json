@@ -1,0 +1,10 @@
+{
+  "task_id": "d2_disrupt_s9",
+  "samples": 10000,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 10000,
+  "created_unix": 1796152839,
+  "missing_metric_keys": []
+}

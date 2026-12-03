@@ -1,0 +1,10 @@
+{
+  "task_id": "d1_brief_s7",
+  "samples": 6069,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 9100,
+  "created_unix": 1796076692,
+  "missing_metric_keys": []
+}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 'perfect puppet' body — redesigned experiment — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / The 'perfect puppet' body — redesigned experiment</div><h1>The 'perfect puppet' body — redesigned experiment</h1><p class="sub">Why force_factor=0 never produced a puppet, and the redesign: zero only the autonomous matter rules, keep the brain's strings, crank authority.</p><h1>The "Perfect Puppet" Body — Redesigned Experiment</h1>
+<h2>Why the old route (<code>force_factor = 0</code>) never produced a puppet</h2>
+<p>The H3 "body autonomy" test was <em>supposed</em> to close the control gap by making the body obey. It
+didn't. Reading the actual force pass (<code>assets/gpu/forces.wgsl</code>, <code>computeForces</code>) shows why:</p>
+<pre><code class="language-wgsl">let forceFactor = options.forceFactor * deltaTime * 60.0;
+var nvx = particle.vx + fx * forceFactor;   // ONE scalar scales EVERYTHING in fx
+var nvy = particle.vy + fy * forceFactor;
+</code></pre>
+<p><code>force_factor</code> is a <strong>single scalar that multiplies the whole force vector <code>fx/fy</code></strong>. And <code>fx/fy</code>
+contains two completely different things, added together before that one multiply:</p>
+<table>
+<thead>
+<tr>
+<th>Term in <code>fx/fy</code></th>
+<th>Source</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matter↔matter rule (<code>isMatter &amp;&amp; oCat==0</code>)</td>
+<td>interaction-matrix <strong>rule values</strong></td>
+<td>the body's <strong>autonomous dynamics / morphism engine</strong></td>
+</tr>
+<tr>
+<td>Motor actuation (<code>isMatter &amp;&amp; oCat==2</code>, <code>drive*urgeForce*fall</code>)</td>
+<td><code>neuronMods * brainGain</code> — <strong>not</strong> the matrix</td>
+<td>the <strong>puppet strings</strong> (brain → body)</td>
+</tr>
+</tbody>
+</table>
+<p>So <code>force_factor = 0</code> zeroes <strong>both</strong> at once: it kills the body's independence <em>and</em> the brain's
+control. Result: a frozen corpse (speed literally 0, confirmed in <code>e3_ff0.0_s7</code>), not a puppet.
+The old H3 therefore proved only "no motion → no novelty," which is trivially true and says nothing
+about the <strong>gap</strong>. It never actually closed the gap while keeping the body alive.</p>
+<p><strong>The fix:</strong> remove <em>only</em> the autonomous term, leave the strings alone. The two terms use
+different data (matrix values vs <code>neuronMods</code>), so they can be separated — the old scalar just
+couldn't.</p>
+<hr />
+<h2>The redesign: zero the matter↔matter rules, keep the strings, crank authority</h2>
+<p>A "perfect puppet" = a body that <strong>still moves</strong> but <strong>only because the brain pushes it</strong>, with no
+independent dynamics of its own and therefore no self-organized structure (no Turing morphisms —
+your point). Concretely:</p>
+<ol>
+<li><strong>Kill autonomy:</strong> set every matter↔matter rule in the interaction matrix to 0. This is <em>exactly</em>
+   the term that produces gliders, loops, and computation. Zero it and there is no substrate for
+   pattern formation — the body cannot self-organize at all. (Brain row and neuron/sense row stay
+   intact, so brains still sit in and interact with the matter; only matter's <em>own</em> rules die.)</li>
+<li><strong>Keep the strings:</strong> <code>force_factor</code> stays <strong>1.0</strong>. Motor actuation (<code>drive*urgeForce*fall</code>) is
+   untouched — it never used the matrix.</li>
+<li><strong>Make it actually move:</strong> raise <code>urge_force</code> and/or <code>brain_gain</code> (the "high-authority" probe the
+   report already flagged). With autonomy gone, only the strings can move matter; they need enough
+   gain to beat friction (<code>friction_factor=0.3</code>, strong damping) so the puppet visibly acts instead
+   of being a second corpse.</li>
+</ol>
+<p><strong>Friction makes it read as a puppet:</strong> velocity decays <code>vx *= pow(1-0.3, dt*60)</code> each step
+(<code>advance.wgsl</code>). So a puppet particle moves when the brain pulls it, then coasts to rest between
+pulls — discrete, externally-driven motion. That's a living puppet, not a frozen one.</p>
+<h3>Why this isolates the gap (the old test couldn't)</h3>
+<ul>
+<li><strong>Autonomous body (control):</strong> matter self-organizes via its rules → rich structure, high N, and a
+  real gap G between what the brain intends and what the body actually does.</li>
+<li><strong>Puppet:</strong> no rules → nothing to self-organize; matter moves only on command → <strong>G collapses</strong>
+  (actual ≈ intended) while <strong>speed stays &gt; 0</strong>. If the theory is right, N should collapse too —
+  <em>metabolically alive, generatively dead</em> (§6.3), <em>gap closed → stasis</em> (§6.4).</li>
+</ul>
+<hr />
+<h2>The one code change (minimal, contained)</h2>
+<p>Add a config knob that scales <strong>only the matter↔matter block</strong> of the matrix, defaulting to the
+current behavior. Two small edits:</p>
+<h3>1) <code>src/config.rs</code> — add the field + default (next to <code>force_factor</code>, ~line 42)</h3>
+<pre><code class="language-rust">pub force_factor: f32,
+/// Scales ONLY the matter&lt;-&gt;matter rule block of the interaction matrix (the body's autonomous
+/// dynamics / morphism engine). 1.0 = current behavior; 0.0 = perfect-puppet mode (autonomy off,
+/// brain motor-actuation &quot;strings&quot; still active because they don't read the matrix).
+pub matter_rule_scale: f32,
+</code></pre>
+<p>and in the default block (~line 212):</p>
+<pre><code class="language-rust">force_factor: 1.0,
+matter_rule_scale: 1.0,
+</code></pre>
+<h3>2) <code>src/sim.rs</code> — scale the matter-matter block right after <code>InteractionMatrix::build</code> (~line 76)</h3>
+<pre><code class="language-rust">let mut matrix = InteractionMatrix::build(
+    cfg.num_types, cfg.rules_option, cfg.min_radius_range, cfg.max_radius_range, &amp;mut rng,
+);
+if (cfg.matter_rule_scale - 1.0).abs() &gt; 1e-9 {
+    let nt = cfg.num_types as usize;
+    for a in 0..nt {                       // matter rows only — brain row + neuron/sense row untouched
+        for b in 0..nt {                   // ...and matter cols only
+            matrix.rule[a * matrix.m as usize + b] *= cfg.matter_rule_scale;
+        }
+    }
+}
+</code></pre>
+<p>That's it. <code>matter_rule_scale = 0.0</code> → perfect-puppet body; <code>1.0</code> → unchanged (so every existing
+run and the golden-hash test still pass). No WGSL change, no bit-exactness risk to existing runs.</p>
+<blockquote>
+<p><strong>No-CLI alternative if you'd rather not touch Rust:</strong> the matrix is built from <code>rules_option</code> +
+random radii, so there's no preset that is all-zeros — hence the tiny knob above is the clean path.
+(You <em>could</em> also ship a pre-zeroed matrix file, but the scale field is less code and self-documenting.)</p>
+</blockquote>
+<hr />
+<h2>The experiment protocol</h2>
+<p>Three-way design so we can <strong>validate the isolation itself</strong> and then read the result. Same seed
+structure as the rest of the suite (seeds 7–11); standard frames; key-frame screenshots ON (we want
+the puppet images this time).</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th><code>matter_rule_scale</code></th>
+<th>electrical</th>
+<th>authority (<code>urge_force</code>,<code>brain_gain</code>)</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>V1 — dead body</strong></td>
+<td>0.0</td>
+<td>OFF</td>
+<td>—</td>
+<td>speed ≈ 0 (no autonomy, no brain) → proves the matrix was the <em>only</em> autonomy source</td>
+</tr>
+<tr>
+<td><strong>PUPPET</strong></td>
+<td>0.0</td>
+<td>ON</td>
+<td>high (e.g. <code>1.5</code>,<code>3.0</code>)</td>
+<td><strong>speed &gt; 0</strong>, G low, N low/flat → moves only on command, no new structure</td>
+</tr>
+<tr>
+<td><strong>AUTONOMOUS (control)</strong></td>
+<td>1.0</td>
+<td>ON</td>
+<td><em>identical</em> to PUPPET</td>
+<td>speed &gt; 0, G higher, N high → self-organizes at the same authority</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The causal comparison is PUPPET vs AUTONOMOUS at identical authority.</strong> If autonomy — not
+authority — drives novelty, then N_puppet ≪ N_autonomous while both are in motion. That's the clean
+test H3 was supposed to be.</p>
+<p><strong>Add an authority sweep on both arms</strong> (<code>urge_force</code> × <code>brain_gain</code>, e.g. 0.2/0.5/1.5/3.0):
+- Puppet N stays <strong>flat</strong> across authority (nothing to self-organize, so more push just moves the
+  same non-structured body).
+- Autonomous N varies with authority (the regime actually responds).
+That shows the <em>gap</em>, not the <em>knob</em>, is what matters — directly addressing the "authority is
+irrelevant" finding from the E1 sweep.</p>
+<h3>Metrics to log (all already in <code>metrics.npz</code>)</h3>
+<ul>
+<li><strong>speed</strong> — the gate: PUPPET must be clearly &gt; V1's ~0, else it's a corpse and we discard the arm.</li>
+<li><strong>N (novelty)</strong> — spatial entropy change; the generative signal. Predicted low/flat for puppet.</li>
+<li><strong>G (intention–execution gap)</strong> — predicted to <strong>drop</strong> in the puppet (actual≈intended). This is
+  the direct "gap closed" measurement the theory wants (§6.4, J2).</li>
+<li><strong>P (homeostasis)</strong>, <strong>vdiv</strong> (directional diversity) — secondary; expect vdiv low for puppet.</li>
+</ul>
+<h3>Pass/fail reading</h3>
+<ul>
+<li><strong>Theory supported (gap is generative):</strong> PUPPET has speed&gt;0 but N ≪ AUTONOMOUS at equal authority,
+  <em>and</em> G_puppet &lt; G_autonomous. The gap closes → growth stalls while the body still moves. This is
+  the §6.3 "generatively dead" state made measurable — exactly what old H3 failed to reach.</li>
+<li><strong>Theory weakened:</strong> PUPPET N ≈ AUTONOMOUS N at equal authority (novelty survives with autonomy
+  off) → novelty is <em>not</em> coming from the gap; something else (e.g. the brain's internal dynamics,
+  which we did <em>not</em> remove) sustains it. That would be a real, informative null pointing at where
+  growth actually lives.</li>
+<li><strong>Discard:</strong> PUPPET speed ≈ V1 speed (≈0) → authority not high enough to beat friction; bump
+  <code>urge_force</code>/<code>brain_gain</code> and re-run before reading N.</li>
+</ul>
+<hr />
+<h2>What this gives us that the old H3 didn't</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Old H3 (<code>force_factor=0</code>)</th>
+<th>New puppet (<code>matter_rule_scale=0</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body in motion?</td>
+<td>No (speed 0)</td>
+<td><strong>Yes</strong> (strings drive it)</td>
+</tr>
+<tr>
+<td>Gap actually closed?</td>
+<td>N/A (nothing moves, G undefined)</td>
+<td><strong>Yes</strong> (G measurable and low)</td>
+</tr>
+<tr>
+<td>Isolates autonomy from control?</td>
+<td>No — killed both</td>
+<td><strong>Yes</strong> — strings kept, rules cut</td>
+</tr>
+<tr>
+<td>Tests §6.3 "alive but generatively dead"?</td>
+<td>No (it was dead)</td>
+<td><strong>Yes</strong> — the real test case</td>
+</tr>
+<tr>
+<td>Screenshot-able?</td>
+<td>Trivially empty</td>
+<td><strong>Interesting</strong> — a moving, structureless body</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Launch (once the two-line patch is in and <code>cargo build --release</code> is done)</h2>
+<pre><code class="language-bash">cd particle-brain &amp;&amp; cargo build --release
+cd ../experiments
+# add the task block below to run_experiments_v2.py, then:
+python3 run_experiments_v2.py --only puppet --parallel 2   # screenshots ON by default
+</code></pre>
+<h3>Runner task block (drop into <code>build_tasks</code>, mirroring the existing style)</h3>
+<pre><code class="language-python">PUPPET_AUTH = [(0.2, 1.5), (1.5, 3.0)]          # low + high authority; sweep both arms
+for s in seeds:
+    for (uf, bg) in PUPPET_AUTH:
+        # V1 dead body: autonomy off AND no brain (validates the isolation)
+        add(Task(f&quot;puppet_v1_s{s}&quot;, &quot;puppet&quot;,
+                 base_cfg(matter_rule_scale=0.0, electrical_enabled=False), seed=s))
+        # PUPPET: autonomy off, brain on, high authority -&gt; moving puppet
+        add(Task(f&quot;puppet_{uf}_{bg}_s{s}&quot;, &quot;puppet&quot;,
+                 base_cfg(matter_rule_scale=0.0, urge_force=uf, brain_gain=bg), seed=s,
+                 params={&quot;arm&quot;: &quot;puppet&quot;, &quot;uf&quot;: uf, &quot;bg&quot;: bg}))
+        # AUTONOMOUS control: identical authority, autonomy on
+        add(Task(f&quot;auton_{uf}_{bg}_s{s}&quot;, &quot;puppet&quot;,
+                 base_cfg(matter_rule_scale=1.0, urge_force=uf, brain_gain=bg), seed=s,
+                 params={&quot;arm&quot;: &quot;autonomous&quot;, &quot;uf&quot;: uf, &quot;bg&quot;: bg}))
+</code></pre>
+<p>Analysis: for each <code>(uf,bg)</code>, compare N and G of <code>puppet_*</code> vs <code>auton_*</code>; gate on speed_puppet &gt; 5×
+speed_v1; report N ratio and ΔG. (Small addition to <code>selfmodel_analysis.py</code> or a new <code>puppet_analysis.py</code>.)</p>
+<hr />
+<h2>TL;DR for the one-liner</h2>
+<p>The old test turned the <em>whole force</em> to zero → corpse. The body's independence lives in the
+<strong>interaction-matrix rule values</strong>, and the brain's control lives in <strong>motor actuation</strong> (a separate
+term that never reads the matrix). So: <strong>zero only the matter↔matter rules, keep <code>force_factor=1</code>,
+raise authority</strong> → you get a body that moves <em>only</em> when pulled, with no morphisms of its own.
+That's the genuine gap-closed condition the theory needs to be tested against — and it's two lines of
+code plus one config field.</p>
+<hr />
+<h2>8. EMPIRICAL PROOF (smoke test, run 2026-12-01)</h2>
+<p>Built the change (<code>cargo build --release</code>, clean), ran a 3-way smoke test at <strong>identical
+authority</strong> (brain ON in puppet+autonomous; brain OFF in dead_body):</p>
+<table>
+<thead>
+<tr>
+<th>Regime</th>
+<th>matter_rule_scale</th>
+<th>brain</th>
+<th>mean speed (late 30%)</th>
+<th>Visual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dead body</td>
+<td>0.0</td>
+<td>OFF</td>
+<td><strong>~1</strong> (frozen)</td>
+<td>even glitter field, no structure</td>
+</tr>
+<tr>
+<td><strong>Puppet</strong></td>
+<td><strong>0.0</strong></td>
+<td><strong>ON</strong></td>
+<td><strong>~28</strong> (moving!)</td>
+<td>brain "string" halos, NO background morphisms</td>
+</tr>
+<tr>
+<td>Autonomous</td>
+<td>1.0</td>
+<td>ON</td>
+<td>~560 (rich)</td>
+<td>full gliders/morphisms + brains</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Isolation confirmed:</strong> dead_body ≈ puppet (both gapless), autonomous &gt;&gt; both (autonomous).
+The new knob scales <em>only</em> the matter&lt;-&gt;matter rule block; brain actuation (which reads
+<code>neuronMods</code>, not the matrix) is untouched, so the puppet genuinely moves while staying
+gapless. This is the missing clean H3 — autonomy off, body still a live puppet.</p>
+<p>Screenshots: <code>puppet_smoke/{dead_body,puppet,autonomous}/screenshots/frame_002499.png</code>.
+Tuning used to make the puppet visibly alive: <code>urge_radius=150</code>, <code>urge_force=10</code>,<code>brain_gain=6</code>,<code>friction_factor=0.15</code>
+(default 30/0.2/1.5 is too local + damped).</p></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

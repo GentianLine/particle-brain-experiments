@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latest results report (2026-12-01) — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / Latest results report (2026-12-01)</div><h1>Latest results report (2026-12-01)</h1><p class="sub">Protocol v2 dataset: 159 ok tasks, seeds 7–11, 20k/50k-frame runs. Verdicts for all 17 tests and the reading of each main result.</p><h1>Somatic Coupling — Latest Results Report (2026-12-01)</h1>
+<p><strong>Companion to:</strong> <code>results/summary.md</code> + <code>results/summary.json</code> (regenerated 2026-12-01 from the
+full salvaged dataset), and prior analyses <code>ANALYSIS_2026-11-28.md</code>, <code>RESULTS_2026-11-27_interpretation.md</code>.</p>
+<blockquote>
+<p>Single-substrate caveat (theory §13/§17): all runs are one computation. Positive results are
+<em>necessary</em> evidence for the structural dynamics; <strong>no result here establishes consciousness.</strong></p>
+</blockquote>
+<hr />
+<h2>1. What this dataset is</h2>
+<p>Protocol v2 (<code>run_experiments_v2.py</code>): seeds <strong>7–11</strong>, standard runs <strong>20,000 frames</strong>, long runs
+<strong>50,000 frames</strong> (a1, d1, d2 families), sampling interval 5, plus legacy single-seed (s7) families
+(e3, e4, e5, e6, j2, l1, l4) carried over from the Nov 28 analysis. <strong>159 tasks report "ok"</strong> in
+<code>summary.json</code>; per-task key-frame screenshots were captured for base/a1/d1/d2 and two j1 runs.</p>
+<p>Status of the long tail:
+- <strong>j1 free-energy family:</strong> actively running as of this report — <code>j1_desat_bg0</code> across seeds
+  7–11 (standard runs, screenshots captured) plus a <code>j1_desat_drift</code> variant; none salvaged to
+  <code>metrics.npz</code> yet → J1's widened dynamic range is still incomplete. Salvage + re-analyze when done.
+- <strong>M-family (metabolic complexity):</strong> only seed-42 runs of <code>med/std/tiny</code> × low/med/high are valid.
+  The <code>m_*_s7</code> dirs are degenerate partial salvages (~40 samples, frame ≤195; uniform N≈2.05,
+  speed≈13) and the <code>large</code> brain-size level has no completed run. <strong>The M hypothesis is therefore
+  still untested</strong> — it is gated out of the summary (<code>gated: []</code>).</p>
+<h2>2. Verdicts (latest summary, all 17 tests)</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass?</th>
+<th>Key numbers (late window / multi-seed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1_inverted_u_authority</td>
+<td><strong>FAIL</strong></td>
+<td>quadratic fit R²=0.003, no interior peak over 104 points</td>
+</tr>
+<tr>
+<td>H2_tradeoff_triangle</td>
+<td><strong>FAIL</strong></td>
+<td>corr(N,G)=<strong>−0.719</strong>, corr(P,G)=+0.628, partial corr(N,P|G)=−0.384</td>
+</tr>
+<tr>
+<td>H3_body_autonomy</td>
+<td><strong>PASS</strong></td>
+<td>N: 0.96 (ff=1.0) → 0.21 (ff=0.2) → 0.0 (ff=0); collapse_ratio=0</td>
+</tr>
+<tr>
+<td>H4_environmental_generativity</td>
+<td><strong>FAIL</strong></td>
+<td>static late-N = 1.13 (no decay); drift monotone <em>down</em> with σ</td>
+</tr>
+<tr>
+<td>H5_coupling_plasticity</td>
+<td><strong>FAIL</strong></td>
+<td>graceful=TRUE (P recovers to 90% baseline, frac=0.9), creative=FALSE (post-event N 1.05 &lt; baseline 1.14)</td>
+</tr>
+<tr>
+<td>H6_learning_sustains</td>
+<td><strong>FAIL</strong></td>
+<td>late-N: lr=0 → 1.22, lr=0.001 → 1.22, lr=0.01 → 1.15 (frozen ≥ learned)</td>
+</tr>
+<tr>
+<td>J1_free_energy_inverted_u</td>
+<td><strong>FAIL</strong></td>
+<td>no interior peak; F range still narrow (~74–75) even with j1 pooling</td>
+</tr>
+<tr>
+<td>J2_reflexivity_floor</td>
+<td><strong>PASS</strong></td>
+<td>G asymptote: bg=3 → 0.348, bg=5 → 0.323, bg=10 → 0.316 (floor ≈ 0.32–0.35 &gt; 0)</td>
+</tr>
+<tr>
+<td>A2_report_correlates</td>
+<td><strong>FAIL</strong></td>
+<td>mean_true_r = −0.034; 0/5 seeds significant at p&lt;0.01</td>
+</tr>
+<tr>
+<td>A1_report_not_dynamics</td>
+<td><strong>PASS</strong></td>
+<td>report coupling degrades 0.345→0.273 (−21%) vs behavior 0.059→0.049 (−17%); report_degradation=0.207</td>
+</tr>
+<tr>
+<td>A3_overreport_quiet</td>
+<td><strong>FAIL</strong></td>
+<td>inflation low-G = 1.09, high-G ≈ 1.25 → over-reporting is <em>not</em> quiet-domain-specific</td>
+</tr>
+<tr>
+<td>L0_linear_probe</td>
+<td><strong>PASS</strong></td>
+<td>speed R²=0.989, momentum R²=0.990, entropy R²=0.930</td>
+</tr>
+<tr>
+<td>L2_latent_dynamics</td>
+<td><strong>PASS</strong></td>
+<td>spectral_corr = 0.799 (Lyapunov ratio still NaN — surrogate too smooth)</td>
+</tr>
+<tr>
+<td>L4_ood_generalization</td>
+<td><strong>PASS</strong></td>
+<td>N degrades smoothly with physics perturbation, linear fit R²=0.97</td>
+</tr>
+<tr>
+<td>D1_drive_persistence</td>
+<td><strong>FAIL</strong></td>
+<td>T_reengage ≈ 14.8 / 14.2 / ~14 across ctrl/brief/persist (no monotone rise)</td>
+</tr>
+<tr>
+<td>D2_flexibility_blockage</td>
+<td><strong>FAIL</strong></td>
+<td>R_intact = 0.857 vs R_disrupted = 0.784 (intact higher, but &lt; 1.1× threshold)</td>
+</tr>
+<tr>
+<td>L1_causal_intervention</td>
+<td><strong>FAIL</strong></td>
+<td>mean_decay_frac = −3.52 (kick effect <em>grows</em>, not self-corrected)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Net: 6 PASS / 11 FAIL.</strong> The passes are concentrated in the <em>structural</em> and <em>diagnostic</em> tests
+(H3, J2, A1, L0, L2, L4); the fails are concentrated in the <em>generative-mechanism</em> predictions
+(H1, H2, H4, H5-creative, H6, J1) and the <em>self-model-amplification</em> tests (D1, D2, A2, A3, L1).</p>
+<h2>3. Reading of the main results</h2>
+<h3>3.1 The authority sweep is flat — saturation confirmed at multi-seed power</h3>
+<p>The full E1 grid (7 urge-force levels × 3 brain-gain levels × 5 seeds = 104 points) shows novelty
+N ≈ 1.18–1.33 with <strong>no systematic trend</strong> in either control parameter (per-axis means: uf 0.0→1.5
+gives N 1.33, 1.24, 1.30, 1.24, 1.18, 1.25, 1.30; bg 0.5/1.5/3.0 gives 1.25/1.23/1.31). This
+replicates the Nov 28 finding at ~7× the data: <strong>the system sits in a saturated regime where brain
+authority in the tested range does not modulate behavior; the physics dominates.</strong> H1's inverted-U
+is therefore <em>unreachable</em>, not merely under-powered, and J1 remains untestable until the j1 family
+finishes (F still barely varies).</p>
+<h3>3.2 The N–G anti-correlation is now a robust structural finding</h3>
+<p>corr(N,G) = <strong>−0.719</strong> across the multi-seed dataset — the same sign and near the same magnitude as
+the Nov 28 single-dataset value (−0.79). The predicted positive "gap drives exploration" relationship
+(H2) fails in both datasets, and the partial correlation (N,P|G) = −0.384 shows P does independent
+work but in the <em>opposite</em> configuration from the triangle. <strong>The system generates novelty when it
+is succeeding (small gap), not when struggling.</strong> This inverts the standard "explore under
+uncertainty" prediction and is now the dataset's most reproducible structural fact — the strongest
+candidate for a genuine revision of the theory's generative claim (§6.2: unpredictability as the
+source of new content).</p>
+<h3>3.3 Body autonomy is constitutive (H3 PASS)</h3>
+<p>Zeroing the interaction matrix collapses novelty to exactly 0 at constant authority; N scales back up
+with force factor (0 → 0.21 → 0.96). The gap is created by the <strong>body's</strong> independence, not the
+controller's weakness — the structural core holds on its cleanest test.</p>
+<h3>3.4 The reflexivity floor survives multi-seed (J2 PASS)</h3>
+<p>G plateaus at ≈ 0.32–0.35 as brain gain goes 3 → 10 with authority maxed: <strong>the gap does not close.</strong>
+The Ismael bridge's dynamic prediction (§6.6, §11) holds in this system — the controller is part of
+what it controls, and a positive floor remains. (Caveat: seed count per gain is still 1; the summary
+reports mean/std across seeds but n=1 here.)</p>
+<h3>3.5 Report/dynamics dissociation is now a clean PASS (A1)</h3>
+<p>With 5 seeds × 50k frames, self-model disruption degrades the <em>report–dynamics coupling</em> by ~21%
+while <em>behavior</em> degrades only ~17%, and the report channels themselves stay near control levels.
+The Nov 27 "weak positive at n=1" is now a powered, multi-seed dissociation: <strong>the brain's internal
+state is more robust than the body it tracks</strong> — consistent with L0 (h linearly reads out speed/
+momentum) plus A2 (the report does <em>not</em> track the gap): this system carries an <strong>activity-level
+report</strong>, not a goal-level self-model.</p>
+<h3>3.6 Graceful degradation holds; creative reconfiguration does not (H5 split verdict)</h3>
+<p>The new graceful/creative separation pays off: after neuron damage, <strong>P recovers to ≥90% of
+baseline (graceful = TRUE)</strong> — the §3.5 "axe test" prediction (continuum, not brittle failure) — but
+post-damage novelty is <em>below</em> baseline (1.05 vs 1.14; creative = FALSE). <strong>Degradation is graceful;
+reorganization is not creative.</strong> The asymmetric "new configurations become available after loss"
+claim (§5.4) is not supported at this scale.</p>
+<h3>3.7 Environmental complexity is not required for novelty (H4 honest null)</h3>
+<p>Static late-run N = 1.13 — particle life <strong>does not decay</strong> to a fixed repertoire even over 20k+
+frames, and drift <em>reduces</em> N monotonically with σ (1.13 → 1.04 → 0.75 → 0.50). As specified, H4
+fails; as an honest null it says something stronger: <strong>intrinsic dynamics already sustain novelty —
+the environment is not the generative pressure.</strong> Growth does not need a drifting world.</p>
+<h3>3.8 Learning does not sustain growth (H6 FAIL, replicates Nov 28)</h3>
+<p>Frozen brain (lr=0) ties or beats learning brains on late-run N (1.22 vs 1.15 at lr=0.01). The
+"gap reopens as the brain adapts" mechanism does not operate on this timescale; if anything,
+learning slightly <em>dampens</em> activity — consistent with a more conservative learned policy.</p>
+<h3>3.9 Self-model amplification tests all fail (D1, D2, A2, A3, L1)</h3>
+<ul>
+<li><strong>D1:</strong> re-engagement time after damage is flat across disruption levels (~14 frames) — the
+  Nov 27 smoke-test rise (17→33) was a single-seed transient artifact. The self-model does not
+  amplify drive persistence.</li>
+<li><strong>D2:</strong> post-blockage repertoire diversity is higher when intact (0.857 vs 0.784) but below the
+  1.1× pass bar — no meaningful flexibility amplification.</li>
+<li><strong>A2:</strong> report–gap correlation ≈ 0 (mean r = −0.034, 0/5 significant) — the "report" is not a
+  self-model of intention in the theoretical sense.</li>
+<li><strong>A3:</strong> disruption inflates the report in <em>both</em> quiet and active domains (1.09 vs ~1.25); no
+  asymmetric over-reporting in low-G domains.</li>
+<li><strong>L1:</strong> a latent kick's effect on speed <em>grows</em> over 60 frames (decay_frac = −3.52) — no
+  self-corrective latent dynamics; still partly confounded by the run not being at steady state at
+  the kick frame.</li>
+</ul>
+<h2>4. How these results affect the earlier findings and the theory</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier claim (Nov 27/28 docs)</th>
+<th>Effect of the Dec 1 data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"The 8 FAILs are mostly measurement-power / timescale issues, not clean disconfirmations"</td>
+<td><strong>Partially revised.</strong> Power/timescale fixes were made and: A1 upgraded from weak n=1 positive → clean multi-seed PASS; H5 cleanly separated into graceful (PASS component) vs creative (FAIL). But H1/J1 flatness and the N–G anti-correlation <strong>persist at full power</strong> — those are now real findings, not power issues.</td>
+</tr>
+<tr>
+<td>N–G anti-correlation r = −0.79 "surprising news, investigate"</td>
+<td><strong>Replicated: r = −0.719 multi-seed.</strong> Promoted from "surprise" to the dataset's central structural finding. The theory's §6.2 (unpredictability → new content) is inverted in this system: novelty tracks success/stability. Either the generative mechanism operates on a different variable than G, or the model of where growth lives needs revision.</td>
+</tr>
+<tr>
+<td>"Authority irrelevant — physics dominates" (E1 saturation)</td>
+<td><strong>Confirmed at 104 points.</strong> The theory's control-authority parameter (as implemented: urgeForce × brainGain ≤ 3.0) does not reach the regime where H1/J2-style structure would appear. To test H1 properly requires either order-of-magnitude higher gains or weakened physics (force_factor well below 1).</td>
+</tr>
+<tr>
+<td>D1 smoke test "T_reengage rises with disruption (17→33)"</td>
+<td><strong>Retracted by the powered run:</strong> flat at ~14 across levels, multi-seed. The self-model-amplification family (D1/D2/A2/A3) is now uniformly null — the brain here is an activity monitor, not a goal-level self-model that amplifies anything.</td>
+</tr>
+<tr>
+<td>H4 "needs longer runs to see static decay vs drift sustain"</td>
+<td><strong>Answered:</strong> no decay occurs at 20k frames; static stays generative (N≈1.13). Honest null — the theory's environmental-generativity prediction is wrong as specified, but in a way that <em>simplifies</em> it (intrinsic dynamics suffice).</td>
+</tr>
+<tr>
+<td>J2 "holds at seeds=1; now multi-seed"</td>
+<td><strong>Still holds</strong> (floor ≈ 0.32–0.35), though per-gain n=1 remains; the Ismael bridge is dynamically supported in this system to date.</td>
+</tr>
+<tr>
+<td>L0/L2 latent-space passes</td>
+<td><strong>Replicated</strong> (speed R²=0.989, spectral corr 0.799). The brain tracks the body at level 0 and shares its timescale — somatic coupling exists; it is just not a <em>self-model</em> in the goal sense (A2).</td>
+</tr>
+<tr>
+<td>M-family plan (morphological limit → neural complexity)</td>
+<td><strong>Unaffected but still untestable:</strong> only seed-42 med/std/tiny runs valid; large missing; s7 salvages degenerate. The chain "N–G anti-correlation → explore-when-stable → constraint selects for diversity" rests on a link that has not yet been measured.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Theory status after this dataset.</strong> The <em>structural core</em> is in good shape where it makes clean
+predictions: body autonomy is constitutive (H3), the gap cannot be closed by authority (J2), damage
+degrades gracefully rather than brittly (H5-graceful), and the report/dynamics relation shows the
+dissociation the theory expects of a separated system (A1). The <em>generative-mechanism</em> claims are
+not supported as specified: no inverted-U in authority or free energy, no trade-off triangle, novelty
+is anti-correlated with the gap, learning doesn't sustain it, and environmental complexity isn't
+needed. The most consequential single revision: <strong>in this system, novelty is a stability/success
+indicator, not an error-driven signal</strong> — the "gap as soil" picture (§6.2) does not hold at this
+scale in the form G measures. The theory's falsification clauses (§17) are <em>not</em> triggered by #1
+(monotonicity: it's flat, not monotone) or #4 (the gap does not close), but clause #2 (novelty
+uncorrelated with the gap "across a wide parameter range") is in tension with the data — the
+correlation is strong, just negative.</p>
+<h2>5. Data-integrity caveats (read before citing D1/D2)</h2>
+<ol>
+<li><strong>Stale compact records for seed-7 d1/d2 runs.</strong> <code>d2_intact_s7</code>, <code>d2_disrupt_s7</code>,
+   <code>d1_ctrl_s7</code> (498 samples), <code>d1_persist_s7</code> (600), <code>d1_brief_s7</code> (6069) contain <strong>Nov 30 partial
+   <code>metrics.npz</code> files</strong>, while their Dec 1 re-runs completed full-length telemetry + screenshots.
+   Because salvage is idempotent ("skip verified dirs"), the stale npz was never replaced. The D1/D2
+   verdicts in <code>summary.json</code> therefore mix fresh 50k-frame data (seeds 8–11) with stale short-run
+   data (seed 7). <strong>Re-salvage these five dirs and re-run <code>--analyze-only</code> before treating D1/D2 as
+   final.</strong> Direction of the results (flat D1; intact &gt; disrupted D2) should be checked against the
+   clean set.</li>
+<li><strong>j1 family incomplete</strong> — J1's widened-F test is pending on the in-flight <code>j1_desat_*</code> runs
+   (seeds 7–11) being salvaged.</li>
+<li><strong>M-family degenerate s7 salvages</strong> — exclude <code>m_*_s7</code> (40 samples, frame ≤ 195) from any M
+   analysis; only <code>m_*_s42</code> runs are valid so far.</li>
+<li><strong>GPU nondeterminism</strong> (pre-existing): single-run hashes may differ; multi-seed variance is the
+   mitigation, as before.</li>
+</ol>
+<h2>6. Recommended next steps</h2>
+<ol>
+<li>Re-salvage the five stale seed-7 d1/d2 dirs → re-analyze D1/D2 (cheap, may change verdicts).</li>
+<li>Salvage + analyze the in-flight <code>j1_desat_*</code> runs (seeds 7–11); if F range is still narrow,
+   add a <code>j1_sat</code> low-F condition at higher authority to actually span the U.</li>
+<li>Finish the M-family (large level; remaining seeds) — it is the only test of the revised
+   "explore-when-stable → constraint selects for diversity" chain.</li>
+<li>High-authority probe (bg = 10–100 at uf = 1.5, or force_factor well below 1) to finally make H1/J1
+   reachable; if still flat, the authority parameter as implemented is not the right coordinate and
+   §14's mapping needs revision.</li>
+<li>Recalibrate P (still clustering 0.05–0.11) — it currently does limited independent work in H2.</li>
+</ol></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

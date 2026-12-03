@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent prompt: stomachs &amp; plants — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / Agent prompt: stomachs &amp; plants</div><h1>Agent prompt: stomachs &amp; plants</h1><p class="sub">Working agent prompt for the stomach/plant extension experiments.</p><h1>Agent Prompt: Implement Stomachs &amp; Plants for M-Family Experiment</h1>
+<h2>Your Task</h2>
+<p>Implement the <strong>stomachs-and-plants metabolic cycle</strong> in <code>particle-brain</code> so that the
+M-family experiment (metabolic behavioral-diversity × morphological constraint) can run.</p>
+<p>The design spec is at: <code>sandbox/particle-brain/docs/stomachs-and-plants.md</code>
+The experiment design is at: <code>sandbox/experiments/METABOLIC_COMPLEXITY_EXPERIMENT.md</code></p>
+<p><strong>You are implementing the binary side.</strong> The Python harness (<code>run_experiments.py</code>) is already
+wired — it passes config fields like <code>stomachs_enabled=true</code>, <code>num_stomachs=8</code>, etc. via JSON.
+The analysis code (<code>selfmodel_analysis.py::analyze_m</code>) is also done. You just need the simulation
+to accept and execute the metabolic cycle.</p>
+<hr />
+<h2>What's Already Done (don't redo)</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Status</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Config fields (all 25 stomach/plant params)</td>
+<td>✅ Added with defaults</td>
+<td><code>src/config.rs</code></td>
+</tr>
+<tr>
+<td><code>total_particles()</code> includes stomachs+plants when enabled</td>
+<td>✅ Updated</td>
+<td><code>src/config.rs</code></td>
+</tr>
+<tr>
+<td>Stub module with function signatures + TODO comments</td>
+<td>✅ Created</td>
+<td><code>src/stomach_plant.rs</code></td>
+</tr>
+<tr>
+<td>Module declared in lib.rs</td>
+<td>✅ Done</td>
+<td><code>src/lib.rs</code></td>
+</tr>
+<tr>
+<td>Harness task definitions (M-family, 60 runs)</td>
+<td>✅ Done</td>
+<td><code>run_experiments.py</code></td>
+</tr>
+<tr>
+<td>Analysis code (interaction test, N-collapse)</td>
+<td>✅ Done</td>
+<td><code>selfmodel_analysis.py</code></td>
+</tr>
+<tr>
+<td>Experiment design doc with predictions</td>
+<td>✅ Done</td>
+<td><code>METABOLIC_COMPLEXITY_EXPERIMENT.md</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The stub compiles.</strong> Run <code>cargo check</code> to verify before you start.</p>
+<hr />
+<h2>What You Need to Implement (in order)</h2>
+<h3>Step 1: Particle initialization for stomachs &amp; plants</h3>
+<p>In <code>Sim::new()</code> (<code>src/sim.rs</code>), after the existing particle init loop (matter, brains, motors,
+sense, clone pool), add initialization for stomachs and plants when <code>cfg.stomachs_enabled</code>:</p>
+<pre><code class="language-rust">// After clone pool init:
+if cfg.stomachs_enabled {
+    let matter_count = cfg.num_particles as usize;
+    let brain_count = (cfg.num_brains + cfg.num_clone_pool) as usize;
+    let motor_count = cfg.num_neurons as usize;
+    let sense_count = cfg.num_sense_neurons as usize;
+    let clone_count = cfg.num_clone_pool as usize;
+    let stomach_base = matter_count + brain_count + motor_count + sense_count + clone_count;
+
+    for i in 0..cfg.num_stomachs as usize {
+        let idx = stomach_base + i;
+        particles[idx].particle_type = (bands.dormant_type() + 1 + i as u32) as f32;
+        particles[idx].control = 0.5; // initial hunger
+    }
+    for i in 0..cfg.num_plants as usize {
+        let idx = stomach_base + cfg.num_stomachs as usize + i;
+        particles[idx].particle_type = (bands.dormant_type() + 1 + cfg.num_stomachs + i as u32) as f32;
+        // Plants get fixed positions (corners + center for 5):
+        let pos = match i {
+            0 =&gt; (100.0, 100.0),
+            1 =&gt; (500.0, 100.0),
+            2 =&gt; (300.0, 300.0),
+            3 =&gt; (100.0, 500.0),
+            _ =&gt; (500.0, 500.0),
+        };
+        particles[idx].x = pos.0;
+        particles[idx].y = pos.1;
+    }
+}
+</code></pre>
+<p>Also instantiate <code>StomachPlantState::new(&amp;cfg)</code> and store it in the <code>Sim</code> struct (add a field).</p>
+<h3>Step 2: Force computation</h3>
+<p>Implement <code>compute_metabolic_forces</code> in <code>src/stomach_plant.rs</code>. The spec is in
+<code>docs/stomachs-and-plants.md</code> §4. Key points:</p>
+<ul>
+<li>All forces are <strong>weak</strong> (0.05–0.15 magnitude, vs matrix peaks of ±1.0).</li>
+<li>Use the spatial grid (<code>Binned</code>) for neighbor queries — same pattern as <code>physics::compute_forces</code>.</li>
+<li>Gate food forces on <code>eaten[i] == 0.0</code>.</li>
+<li>Brain↔stomach is a two-regime force: repel &lt; 12 units, attract (sin bump) 12–55 units.</li>
+</ul>
+<p><strong>Integration:</strong> Call this from <code>Sim::step()</code> after the existing <code>compute_forces</code> call, adding
+to the same force accumulators. OR: add it as a separate pass that writes to <code>self.scratch</code>.</p>
+<p>The simplest approach: after step 7 (compute_forces) in <code>Sim::step</code>, add:</p>
+<pre><code class="language-rust">// 7b. Metabolic forces (stomach/plant/food)
+if self.stomach_plant.enabled() {
+    // You'll need per-particle force accumulators here.
+    // The cleanest way: create temp fx/fy arrays, call compute_metabolic_forces,
+    // then add to scratch before the copy in step 8.
+}
+</code></pre>
+<h3>Step 3: Eating + seeding pass</h3>
+<p>Implement <code>eat_and_seed</code> in <code>src/stomach_plant.rs</code>. The spec is §6. Key points:</p>
+<ul>
+<li>Called after <code>advance</code> (step 9), before lifecycle (step 11).</li>
+<li>Iterate stomachs in index order for determinism.</li>
+<li>"Nearest food" = min dist², tiebreak by lower particle index.</li>
+<li>When a stomach eats: set <code>eaten[i] = 1.0</code>, zero the food's velocity, reset hunger to 1.0.</li>
+<li>When a plant seeds: find a held (eaten) food particle, set <code>eaten[i] = 0.0</code>, give it a small
+  random velocity kick (<code>rng.gauss() * 1.0</code>).</li>
+</ul>
+<p><strong>Integration in <code>Sim::step</code>:</strong></p>
+<pre><code class="language-rust">// 10. Metabolic pass (eat + seed)
+if self.stomach_plant.enabled() {
+    stomach_plant::eat_and_seed(
+        &amp;mut self.particles, &amp;self.bands, &amp;self.cfg,
+        &amp;mut self.stomach_plant, &amp;mut self.rng,
+    );
+}
+</code></pre>
+<h3>Step 4: Brain adjacency effects</h3>
+<p>Implement <code>brain_adjacency_effects</code> in <code>src/stomach_plant.rs</code>. The spec is §7. Key points:</p>
+<ul>
+<li>Returns per-brain <code>(attention, gain_mult, sense_mult)</code> tuples.</li>
+<li>Called from <code>brain::step</code> before the forward pass.</li>
+<li>The attention boost multiplies food-color sense inputs: <code>x[j] *= 1.0 + attention</code>.</li>
+<li>The gain mult scales motor output: <code>drive = neuron_mods[m] * brain_gain * gain_mult</code>.</li>
+<li>The sense mult scales all sense signals: <code>signal *= sense_mult</code>.</li>
+</ul>
+<p><strong>Integration in <code>brain::step</code>:</strong> After gathering <code>x[]</code> from owned senses, apply the attention
+boost to food-color channels. For motor gain and sense sensitivity, you can either pass the
+multipliers into the force pass or apply them where the relevant values are computed.</p>
+<p>The simplest approach for v1: just do the attention boost (one multiplication per food-color
+sense input). Skip motor gain and sense sensitivity initially — they're secondary effects.</p>
+<h3>Step 5: Plant friction override</h3>
+<p>In <code>physics::advance</code>, use <code>stomach_plant::effective_friction</code> instead of the uniform friction
+for plant particles. This makes plants quasi-static (95% velocity decay per frame).</p>
+<h3>Step 6: .pbz output extension</h3>
+<p>The writer needs to serialize the <code>eaten[]</code> array and stomach/plant state so the Python harness
+can read them. Add after the existing brain block in the .pbz format:</p>
+<pre><code>u32  num_stomachs_plants   # = num_stomachs + num_plants (0 if disabled)
+f32  metabolic_state[num_stomachs_plants * 4]  # hunger/stored, timer, cooldown, reserved
+u32  eaten_len             # = num_particles
+f32  eaten_flags[eaten_len] # 0=active, 1=eaten
+</code></pre>
+<p>Update <code>src/writer.rs</code> to write these fields. The Python parser in <code>run_experiments.py</code> will need
+a matching update (but that's a small change — just read the extra bytes).</p>
+<h3>Step 7: Update <code>state_hash()</code></h3>
+<p>Include <code>eaten[]</code> and stomach/plant state in the hash so determinism is preserved.</p>
+<hr />
+<h2>Verification Checklist</h2>
+<p>After each step, run:</p>
+<pre><code class="language-bash">export RUSTUP_HOME=&quot;/home/kaila/.rustup&quot; CARGO_HOME=&quot;/home/kaila/.cargo&quot; PATH=&quot;/home/kaila/.cargo/bin:$PATH&quot;
+cd sandbox/particle-brain
+cargo check          # compiles
+cargo test           # existing tests still pass (determinism, force shape, etc.)
+</code></pre>
+<p><strong>Full end-to-end test</strong> (after all steps):</p>
+<pre><code class="language-bash"># Run a single M-family task with minimal frames to verify the pipeline:
+cd sandbox/experiments
+python3 run_experiments.py --only m --with-metabolic --frames 500 --seeds 1 --backend gpu
+</code></pre>
+<p>This should produce a .pbz file, parse it, compute metrics, and (if the stomachs are eating)
+show non-zero <code>food_eaten</code> in the telemetry.</p>
+<p><strong>Determinism check:</strong> Run the same task twice, compare state hashes:</p>
+<pre><code class="language-bash">python3 run_experiments.py --only m --with-metabolic --frames 200 --seeds 1 --backend cpu
+# Note the hash from the output. Run again. Hashes must match.
+</code></pre>
+<hr />
+<h2>Key Files to Read First</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/stomachs-and-plants.md</code></td>
+<td>Full design spec (forces, state encoding, pipeline)</td>
+</tr>
+<tr>
+<td><code>src/sim.rs</code> (lines 58–256)</td>
+<td>Sim::new and Sim::step — where you integrate</td>
+</tr>
+<tr>
+<td><code>src/physics.rs</code> (compute_forces, advance)</td>
+<td>Force pass pattern to follow</td>
+</tr>
+<tr>
+<td><code>src/spatial.rs</code> (Grid, Binned, build_grid)</td>
+<td>Spatial hash for neighbor queries</td>
+</tr>
+<tr>
+<td><code>src/brain.rs</code> (step, capture)</td>
+<td>Brain step integration point for adjacency effects</td>
+</tr>
+<tr>
+<td><code>src/writer.rs</code></td>
+<td>.pbz serialization format</td>
+</tr>
+<tr>
+<td><code>src/stomach_plant.rs</code></td>
+<td>Your stub with TODOs — fill these in</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Design Constraints</h2>
+<ol>
+<li>
+<p><strong>Determinism is sacred.</strong> All iteration orders must be fixed (index order). All "nearest"
+   queries use (dist², index) tiebreak. RNG draws happen at fixed points in the per-frame stream.
+   The existing <code>cargo test</code> suite includes determinism tests — they must pass.</p>
+</li>
+<li>
+<p><strong>Weak forces only.</strong> Metabolic forces are 0.05–0.15 magnitude. They shape drift over
+   hundreds of frames but never override the matrix forces (which peak at ±1.0 × force_factor).
+   If your implementation makes stomachs snap to food instantly, your forces are too strong.</p>
+</li>
+<li>
+<p><strong>No new particle fields.</strong> The 11-float Particle layout is fixed (WGSL stride). Stomach/plant
+   state uses repurposed floats (<code>control</code>, <code>signal</code>, <code>goal_b</code>, <code>drive_target</code>, <code>drive_scale</code>)
+   as documented in the spec §3.</p>
+</li>
+<li>
+<p><strong>Disabled by default.</strong> When <code>stomachs_enabled = false</code> (the default), ALL metabolic code is
+   skipped. The existing test suite and all existing experiments must be unaffected.</p>
+</li>
+<li>
+<p><strong>CPU/GPU parity.</strong> For v1, implement CPU-only. The GPU path can be added later. The harness
+   currently runs with <code>--backend gpu</code> but the binary falls back to CPU if GPU isn't available
+   for the new code paths. Actually: just make sure <code>cargo build --release</code> works and the headless
+   mode runs. The existing GPU render path doesn't need to handle stomachs/plants yet (they can
+   be rendered as colored dots in a later pass).</p>
+</li>
+</ol>
+<hr />
+<h2>Scope Control</h2>
+<p><strong>Do:</strong>
+- All 5 force types (§4.2–4.6)
+- Eating pass (§6.1)
+- Seeding pass (§6.2)
+- Brain attention boost (§7.2) — the core adjacency effect
+- Plant friction override (§5.1)
+- .pbz output for eaten[] and metabolic state
+- state_hash() update</p>
+<p><strong>Don't (yet):</strong>
+- Motor gain boost / sense sensitivity boost (§7.4–7.5) — secondary, skip for v1
+- Neural damage repair from stomachs (§7.3) — not needed for M-family
+- Rendering (stomachs/plants as colored dots) — headless mode doesn't render
+- Multiple food colors — single <code>food_color</code> is sufficient
+- Stomach death / plant growth — lifecycle extensions, not core</p>
+<hr />
+<h2>After Implementation: Run the Experiment</h2>
+<p>Once the binary works end-to-end:</p>
+<pre><code class="language-bash">cd sandbox/experiments
+# Quick smoke test (1 seed, 500 frames):
+python3 run_experiments.py --only m --with-metabolic --frames 500 --seeds 1 --backend gpu
+
+# Full M-family (5 seeds, 20k frames, ~1h on GPU):
+python3 run_experiments.py --only m --with-metabolic --frames 20000 --seeds 5 --backend gpu
+
+# Check results:
+python3 -c &quot;import json; d=json.load(open('results/summary.json')); print(json.dumps(d['verdicts'].get('M_metabolic_complexity', {}), indent=2))&quot;
+</code></pre>
+<p>The verdict should show a G_table (4×3 grid), constraint effects per brain size, and an
+interaction_r. If interaction_r &lt; -0.3 with ≥3 valid brain sizes → PASS.</p></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

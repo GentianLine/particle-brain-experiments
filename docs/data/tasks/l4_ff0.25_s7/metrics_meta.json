@@ -1,0 +1,10 @@
+{
+  "task_id": "l4_ff0.25_s7",
+  "samples": 1200,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 1200,
+  "created_unix": 1796082603,
+  "missing_metric_keys": []
+}

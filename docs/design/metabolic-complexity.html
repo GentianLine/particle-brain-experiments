@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M-family: Metabolic complexity × constraint — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / M-family: Metabolic complexity × constraint</div><h1>M-family: Metabolic complexity × constraint</h1><p class="sub">Design document for the M-family experiment: does morphological constraint select for neural (behavioral) complexity?</p><h1>M-Family: Metabolic Behavioral-Diversity × Constraint (Morphological Limit Test)</h1>
+<h2>Hypothesis Under Test</h2>
+<p>From the N–G anti-correlation finding (r = −0.79): novelty is a <strong>stability indicator</strong>, not an
+error signal. The system explores when it's doing well, not when it's struggling.</p>
+<p><strong>Extended hypothesis:</strong> If morphological limits constrain what the body can do, then maintaining
+low G (success) under increasing constraint requires more behavioral diversity — more motor/sense
+neurons per brain to explore a larger action space. This creates an evolutionary pressure curve:
+<strong>morphological limit → selection for neural complexity.</strong></p>
+<h2>Critical Architecture Note: "More Neurons" ≠ "Bigger Brain"</h2>
+<p>The brain network has a <strong>fixed weight budget</strong> (WEIGHT_BUDGET = 1024 floats). Hidden layer width H
+is determined by:</p>
+<pre><code>H = max integer where S·H + H² + M·H ≤ 1024
+</code></pre>
+<p>where S = owned sense inputs, M = owned motor outputs. This means:</p>
+<table>
+<thead>
+<tr>
+<th>Per-brain</th>
+<th>H (hidden)</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3M + 6S</td>
+<td>27</td>
+<td>Few options, deep processing</td>
+</tr>
+<tr>
+<td>7M + 17S</td>
+<td>22</td>
+<td>Current baseline</td>
+</tr>
+<tr>
+<td>12M + 24S</td>
+<td>18</td>
+<td>More options, slightly shallower</td>
+</tr>
+<tr>
+<td>20M + 40S</td>
+<td>13</td>
+<td>Many options, shallow processing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The M-family tests "behavioral breadth under constraint," not "computational depth."</strong>
+A brain with 20 motors can try 20 different force patterns per frame; a brain with 3 can only try 3.
+Under tight food constraints, the 20-motor brain has more strategies to discover. But it processes
+each strategy with fewer hidden units.</p>
+<p>This is actually a meaningful question: <strong>under morphological constraint, is it better to have
+more behavioral options (wider) or deeper reasoning per action (taller)?</strong> The M-family answers
+the "wider" side. A future extension could scale WEIGHT_BUDGET to test the "taller" side.</p>
+<h2>Neural Clumping: Why Capture Matters</h2>
+<p>Neurons are free particles that must drift within <code>neuron_radius</code> of a brain to be captured.
+The "brain size" is not set at init — it <strong>emerges</strong> over the first ~2000 frames as neurons drift
+into capture range. To ensure well-defined brain sizes by steady state:</p>
+<ol>
+<li><strong>Scale <code>max_neurons_per_brain</code> with the target</strong> (so the cap never binds)</li>
+<li><strong>Increase <code>neuron_radius</code> to 45</strong> (from default 30) → faster spatial clumping</li>
+<li><strong>Use steady-state analysis window</strong> (last 70% of frames) → post-capture</li>
+</ol>
+<p>With 12 brains in a 600×600 world and ~20 neurons per brain, each neuron needs to drift within
+45 units of a brain. At normal diffusion speed (~1-5 units/frame), this takes ~100-500 frames.
+By frame 2000 (10% into a 20k-frame run), capture should be complete.</p>
+<h2>Experimental Design</h2>
+<h3>Factorial Structure</h3>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Levels</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Neurons per brain</strong></td>
+<td>tiny(3M+6S), std(7M+17S), med(12M+24S), large(20M+40S)</td>
+<td>4 levels from "minimal" to "diverse." The std level matches the current default.</td>
+</tr>
+<tr>
+<td><strong>Constraint</strong> (food scarcity)</td>
+<td>low, medium, high</td>
+<td>Controlled via plant count + seed interval:</td>
+</tr>
+</tbody>
+</table>
+<p>Constraint levels:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>num_plants</th>
+<th>seed_interval</th>
+<th>food_regen_rate</th>
+<th>Expected difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low</td>
+<td>8</td>
+<td>30</td>
+<td>High (≈1.6/s)</td>
+<td>All brains succeed</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>4</td>
+<td>60</td>
+<td>Medium (≈0.33/s)</td>
+<td>Small brains start to fail</td>
+</tr>
+<tr>
+<td>High</td>
+<td>2</td>
+<td>120</td>
+<td>Low (≈0.08/s)</td>
+<td>Only diverse brains succeed</td>
+</tr>
+</tbody>
+</table>
+<p>Fixed parameters:
+- num_stomachs = 8, World: 600×600, Matter: 10,000 (num_types=4, food_color=0 → 2,500 food)
+- num_brains = 12 (constant; we vary neurons-per-brain, not brain count)
+- Frames: 20,000 (≈330 seed cycles at interval=60)</p>
+<h3>Total Runs</h3>
+<p>4 brain sizes × 3 constraint levels × 5 seeds = <strong>60 runs</strong> at 20k frames each.
+At ~72 fps: 60 × 20000/72 ≈ <strong>3,700 seconds ≈ 1 hour</strong> on GPU.</p>
+<h3>Config per condition</h3>
+<pre><code class="language-python"># For &quot;large&quot; brain + &quot;high&quot; constraint, seed 7:
+{
+    &quot;num_brains&quot;: 12,
+    &quot;num_neurons&quot;: 240,           # 20 per brain × 12 brains
+    &quot;num_sense_neurons&quot;: 480,     # 40 per brain × 12 brains
+    &quot;max_neurons_per_brain&quot;: 40,  # cap = max(20, 40) → not binding
+    &quot;neuron_radius&quot;: 45.0,        # larger capture radius for faster clumping
+    &quot;num_plants&quot;: 2,              # high constraint
+    &quot;plant_seed_interval&quot;: 120,   # slow regeneration
+    ... (other stomach/plant params from spec)
+}
+</code></pre>
+<h3>Metrics (per sampled frame)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Source</th>
+<th>What it tells us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>G</strong></td>
+<td>Intention-execution gap (food-color need dominates)</td>
+<td>Success: how well the brain satisfies its food drive</td>
+</tr>
+<tr>
+<td><strong>N</strong></td>
+<td>Novelty (spatial entropy change)</td>
+<td>Stability indicator (from N–G finding)</td>
+</tr>
+<tr>
+<td><strong>speed</strong></td>
+<td>Mean particle speed</td>
+<td>Activity level / metabolic throughput</td>
+</tr>
+<tr>
+<td><strong>vdiv</strong></td>
+<td>Velocity-direction entropy</td>
+<td>Behavioral diversity in motion</td>
+</tr>
+</tbody>
+</table>
+<h3>Predictions</h3>
+<p><strong>If the hypothesis is correct (more behavioral diversity helps under constraint):</strong></p>
+<ol>
+<li><strong>Main effect of constraint:</strong> G rises, N falls as constraint increases (all brain sizes).</li>
+<li><strong>Main effect of brain size:</strong> G falls, N rises as neurons-per-brain increases (all constraints).</li>
+<li><strong>Interaction (the key test):</strong> The constraint × brain-size interaction on G is significant.</li>
+<li>At low constraint: all brain sizes have similar G. Brain size doesn't matter.</li>
+<li>At high constraint: small brains have G ≈ 0.5+, large brains maintain G ≈ 0.2. Gap widens.</li>
+<li><strong>N collapse point:</strong> For each brain size, there's a constraint level where N drops sharply.
+   Larger brains' collapse point is at higher constraint.</li>
+<li><strong>Speed drop:</strong> Under high constraint, small brains slow down more (less food → less activity).</li>
+</ol>
+<p><strong>If the hypothesis is wrong:</strong>
+- No interaction: brain size helps equally at all constraint levels (or not at all).
+- N doesn't differentiate: even under extreme constraint, all brain sizes maintain similar N.
+- G doesn't depend on brain size: the metabolic task is too easy/hard for any brain in this range.</p>
+<h3>Analysis Plan</h3>
+<pre><code class="language-python">def analyze_m(per_task):
+    &quot;&quot;&quot;Primary test: correlation between brain_size_order and constraint_effect_on_G.
+
+    Pass criterion: interaction_r &lt; -0.3 (larger brains have smaller constraint effect)
+    AND at least 3 brain sizes with valid data.
+
+    Secondary: N_collapse_frac and speed_drop_frac per brain size.
+    &quot;&quot;&quot;
+</code></pre>
+<h2>Why "Clumping" Matters for This Test</h2>
+<p>Without proper clumping (capture), the "brain size" axis is confounded:
+- If a "large" brain only captures 5 of its 20 available neurons (because they're too far away),
+  it's actually behaving like a "std" brain.
+- The <code>neuron_radius=45</code> + 20k frame run length ensures capture completes well before the
+  analysis window (last 70% = frames 6000-20000).</p>
+<p>To verify clumping worked, check: <strong>mean owned neurons per brain</strong> should approach the target
+(3/7/12/20) by frame 2000. If it doesn't, increase <code>neuron_radius</code> or run longer.</p>
+<h2>What This Tests vs. Existing Experiments</h2>
+<table>
+<thead>
+<tr>
+<th>Existing</th>
+<th>Limitation</th>
+<th>M-family advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1 (authority)</td>
+<td>No genuine goal; N–G is epiphenomenal</td>
+<td>Food need creates a <em>real</em> G the brain must minimize</td>
+</tr>
+<tr>
+<td>E4 (disruption)</td>
+<td>Tests damage, not constructive capability</td>
+<td>Tests what it takes to <em>succeed</em> under limits</td>
+</tr>
+<tr>
+<td>D2 (flexibility)</td>
+<td>Random blockage, no goal structure</td>
+<td>Metabolic task has learnable spatial/temporal structure</td>
+</tr>
+</tbody>
+</table>
+<p>The M-family is the first experiment where <strong>success is defined by the environment</strong> (eat food)
+rather than by an internal metric. G means "am I achieving my goal?" not "am I at my setpoint?"</p>
+<h2>Success Criteria for the Full Hypothesis Chain</h2>
+<p>If the M-family passes, the full inference chain is:</p>
+<pre><code>N–G anti-correlation (found in base runs)
+  → Novelty tracks success, not error
+    → System explores when stable to discover new strategies [M-family confirms]
+      → Under constraint, more strategies needed → more neurons per brain
+        → Evolutionary pressure: morphological limit selects for neural diversity
+</code></pre>
+<p>The M-family is the critical middle link. Without it, the chain is speculation. With it,
+we have direct evidence that "more behavioral diversity extends the range of constraints
+a system can handle" — which IS the evolutionary pressure curve.</p></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

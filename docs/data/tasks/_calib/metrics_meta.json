@@ -1,0 +1,10 @@
+{
+  "task_id": "_calib",
+  "samples": 120,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 120,
+  "created_unix": 1796075920,
+  "missing_metric_keys": []
+}

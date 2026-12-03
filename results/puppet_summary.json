@@ -1,0 +1,12 @@
+{
+  "summary": {
+    "design": "perfect-puppet three-way (matter_rule_scale=0 vs 1 at identical authority)",
+    "metrics_source": "run_experiments_v2.load_run + compute_metrics (identical to harness)",
+    "deadbody_speed_late_mean": 0.5815797936618328,
+    "n_authorities": 2,
+    "mean_N_ratio_puppet_over_auton": 0.9575052211623944,
+    "mean_dG_puppet_minus_auton": 0.005818076283002099,
+    "all_speed_gates_pass": true,
+    "authorities_theory_supported": []
+  },
+  "per_seed": {

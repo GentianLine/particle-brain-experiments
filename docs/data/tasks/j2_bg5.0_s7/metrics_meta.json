@@ -1,0 +1,10 @@
+{
+  "task_id": "j2_bg5.0_s7",
+  "samples": 2400,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 2400,
+  "created_unix": 1796082578,
+  "missing_metric_keys": []
+}

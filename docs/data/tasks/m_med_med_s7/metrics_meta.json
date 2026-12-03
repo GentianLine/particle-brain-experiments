@@ -1,0 +1,10 @@
+{
+  "task_id": "m_med_med_s7",
+  "samples": 40,
+  "num_particles": 0,
+  "num_types": 4,
+  "num_brains": 12,
+  "source_states": 40,
+  "created_unix": 1796082663,
+  "missing_metric_keys": []
+}

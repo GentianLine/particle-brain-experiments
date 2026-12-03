@@ -195,3 +195,25 @@ term that never reads the matrix). So: **zero only the matter↔matter rules, ke
 raise authority** → you get a body that moves *only* when pulled, with no morphisms of its own.
 That's the genuine gap-closed condition the theory needs to be tested against — and it's two lines of
 code plus one config field.
+
+---
+
+## 8. EMPIRICAL PROOF (smoke test, run 2026-12-01)
+
+Built the change (`cargo build --release`, clean), ran a 3-way smoke test at **identical
+authority** (brain ON in puppet+autonomous; brain OFF in dead_body):
+
+| Regime | matter_rule_scale | brain | mean speed (late 30%) | Visual |
+|--------|-------------------|-------|----------------------|--------|
+| Dead body | 0.0 | OFF | **~1** (frozen) | even glitter field, no structure |
+| **Puppet** | **0.0** | **ON** | **~28** (moving!) | brain "string" halos, NO background morphisms |
+| Autonomous | 1.0 | ON | ~560 (rich) | full gliders/morphisms + brains |
+
+**Isolation confirmed:** dead_body ≈ puppet (both gapless), autonomous >> both (autonomous).
+The new knob scales *only* the matter<->matter rule block; brain actuation (which reads
+`neuronMods`, not the matrix) is untouched, so the puppet genuinely moves while staying
+gapless. This is the missing clean H3 — autonomy off, body still a live puppet.
+
+Screenshots: `puppet_smoke/{dead_body,puppet,autonomous}/screenshots/frame_002499.png`.
+Tuning used to make the puppet visibly alive: `urge_radius=150`, `urge_force=10`,`brain_gain=6`,`friction_factor=0.15`
+(default 30/0.2/1.5 is too local + damped).

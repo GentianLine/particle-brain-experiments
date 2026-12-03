@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full data analysis &amp; next steps (2026-11-28) — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / Full data analysis &amp; next steps (2026-11-28)</div><h1>Full data analysis &amp; next steps (2026-11-28)</h1><p class="sub">74 multi-seed tasks + 27 exploratory runs: the good news, the bad news, and the surprising N–G anti-correlation.</p><h1>Somatic Coupling — Full Data Analysis &amp; Next Steps (2026-11-28)</h1>
+<h2>Executive Summary</h2>
+<p><strong>74 tasks completed</strong> (5 seeds × base + e1 authority sweep, 4000 frames each) plus <strong>27 single-seed
+exploratory runs</strong> (d1/d2/a1/l1/e3-e6/j2/l4). All analyses ran cleanly.</p>
+<h3>The Good News</h3>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Significance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Brain tracks body (L0 PASS)</strong></td>
+<td>h(t) → speed R²=0.989, momentum R²=0.99, entropy R²=0.929</td>
+<td>The latent representation is a near-complete linear readout of the P-state. Somatic coupling exists at level 0.</td>
+</tr>
+<tr>
+<td><strong>Latent dynamics share structure with body (L2 PASS)</strong></td>
+<td>spectral_corr = 0.799</td>
+<td>The brain's internal model runs at the same timescale as the physical system. Not an independent process.</td>
+</tr>
+<tr>
+<td><strong>Disruption has a clean dose-response (E4)</strong></td>
+<td>speed: d=+3.05 (ds=0.1 vs 0), N: r=-0.9997 with ds</td>
+<td>The strongest effect in the entire dataset. Monotonic, large, reproducible. The system IS sensitive to self-model damage.</td>
+</tr>
+<tr>
+<td><strong>Force factor gives clean activation curve (L4/E3)</strong></td>
+<td>speed: ff=0→0, ff=1→145; P drops as activity rises</td>
+<td>Physical drive controls activity level predictably. Homeostatic cost increases with effort.</td>
+</tr>
+<tr>
+<td><strong>N–G anti-correlation is real (H2 structure)</strong></td>
+<td>r(N,G) = -0.793 across 74 runs</td>
+<td>A strong structural relationship exists, but it's the <em>opposite</em> of predicted. The system resolves gaps by generating novelty, not the reverse.</td>
+</tr>
+<tr>
+<td><strong>Authority parameters don't matter (E1 saturation)</strong></td>
+<td>cor(uf,N)=-0.085, cor(bg,N)=+0.019, all</td>
+<td>r</td>
+</tr>
+</tbody>
+</table>
+<h3>The Bad News</h3>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No inverted-U anywhere (H1, J1 FAIL)</strong></td>
+<td>H1: R²=0.008, no interior peak. J1: F² coefficient positive.</td>
+<td>Neither authority nor free-energy produces the predicted "sweet spot." The system doesn't operate at a critical point in these parameter spaces.</td>
+</tr>
+<tr>
+<td><strong>N–G relationship is inverted (H2 FAIL as specified)</strong></td>
+<td>r=-0.793 (predicted &gt;+0.2). Partial corr(N,P|G)=0.036 (predicted &gt;0.15).</td>
+<td>The trade-off triangle doesn't exist in the predicted form. Novelty and gap are coupled but anti-correlated: the system explores <em>when it's succeeding</em>, not when it's struggling.</td>
+</tr>
+<tr>
+<td><strong>Report doesn't track gap (A2 FAIL)</strong></td>
+<td>mean_true_r=-0.034, 0/5 seeds significant at p&lt;0.01</td>
+<td>The brain's internal report is NOT correlated with the intention-execution gap above chance. The "report" is tracking something else (probably just activity level, per L0).</td>
+</tr>
+<tr>
+<td><strong>Self-model disruption doesn't reduce flexibility (D2 FAIL)</strong></td>
+<td>vdiv post-blockage: intact=0.921, disrupted=0.863. Both drop after blockage.</td>
+<td>The self-model does NOT amplify flexibility recovery. Blockage constrains motion in both conditions; the brain's state doesn't protect against it.</td>
+</tr>
+<tr>
+<td><strong>No drive persistence gradient (D1 FAIL)</strong></td>
+<td>T_reengage: ctrl≈brief≈persist (no monotonic rise)</td>
+<td>The predicted "self-model amplifies persistence" effect is absent at this timescale/complexity.</td>
+</tr>
+<tr>
+<td><strong>Latent kick has no corrective decay (L1 FAIL)</strong></td>
+<td>Speed <em>increases</em> post-kick (55→74 over 30 frames). Decay fraction = -23.4.</td>
+<td>No evidence of self-correction. But: the run is only 600 frames and the system was still converging, so this is confounded.</td>
+</tr>
+<tr>
+<td><strong>Free energy doesn't decrease (J1 trajectory)</strong></td>
+<td>F trend: +0.4 to +1.4 per segment over 4000 frames</td>
+<td>The system is NOT minimizing free energy. It's at a steady state or slowly drifting upward.</td>
+</tr>
+<tr>
+<td><strong>Convergence is seed-dependent</strong></td>
+<td>base_s8: CV=0.44 (unstable); s7/s11: CV&lt;0.05 (stable)</td>
+<td>~40% of seeds don't converge within 4000 frames. This limits statistical power and suggests long transients.</td>
+</tr>
+</tbody>
+</table>
+<h3>The Surprising News</h3>
+<ol>
+<li>
+<p><strong>The N–G anti-correlation is the most interesting result.</strong> Theory predicted that a larger intention-execution gap would drive more exploration (novelty). Instead, the system generates novelty <em>when the gap is small</em> — i.e., when it's doing well. This inverts the "exploration under uncertainty" hypothesis and suggests the system uses novelty as a <em>reward signal</em> or <em>stability indicator</em>, not an error signal.</p>
+</li>
+<li>
+<p><strong>Authority is irrelevant.</strong> The entire 3×3 grid of (urge_force × brain_gain) produces statistically indistinguishable behavior. The physics (particle interactions, friction, repulsion) sets the regime; the brain's control signals are too weak to modulate it in this range. To see authority effects, we need either much higher gains or a different operationalization.</p>
+</li>
+<li>
+<p><strong>The system has multiple attractors.</strong> Seed s9 shows a high-frequency oscillation (peak at 0.49 cycles/frame) while others show slow drift (peak at 0.0003–0.003). This is not noise — it's a genuine dynamical regime difference. The system can be in a "fast" or "slow" mode depending on initial conditions.</p>
+</li>
+</ol>
+<hr />
+<h2>Detailed Findings by Experiment Family</h2>
+<h3>E1: Authority Sweep (69 runs, 5 seeds)</h3>
+<p>The core experiment: does increasing brain authority (urge_force × brain_gain) produce an inverted-U in novelty?</p>
+<p><strong>Result: No.</strong> The 3×3 grid is essentially flat. N ranges from 0.98 to 1.25 with no systematic trend. G is stable at 0.32–0.36. P varies from 0.05 to 0.10 but without a clear pattern.</p>
+<p><strong>Interpretation:</strong> The system is in a <strong>saturated regime</strong>. The brain's control signals (neuron_mods → forces on particles) are too small relative to the physical forces (repulsion, friction, magnetic) to produce measurable behavioral changes at the tested authority levels. The "authority" parameter needs to be increased by an order of magnitude, or the physics needs to be weakened, to see an effect.</p>
+<p><strong>What this means for theory:</strong> The inverted-U hypothesis (H1) is not testable in the current parameter range. It's neither confirmed nor refuted — it's <em>unreachable</em>. This is different from a clean null.</p>
+<h3>E4: Disruption Strength (4 runs, 1 seed each)</h3>
+<p>The cleanest result in the dataset. Monotonic dose-response:</p>
+<table>
+<thead>
+<tr>
+<th>ds</th>
+<th>N</th>
+<th>speed</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0</td>
+<td>0.949</td>
+<td>102.9</td>
+<td>0.094</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.836</td>
+<td>94.9</td>
+<td>0.095</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>0.688</td>
+<td>57.5</td>
+<td>0.076</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.443</td>
+<td>11.2</td>
+<td>0.103</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key observations:</strong>
+- Speed and N drop monotonically (r = -0.99 with ds).
+- P (homeostasis) is relatively <strong>robust</strong> — it stays in the 0.08–0.10 range even at full disruption. The brain can maintain its internal setpoints even when the body is disabled.
+- This dissociation (body degrades, report persists) is a weak form of the A1 prediction.</p>
+<h3>E5: Drift (3 runs)</h3>
+<p>Non-monotonic! dp=0.001 <em>reduces</em> activity (N=0.45) while dp=0.005 <em>increases</em> it (N=1.14). This suggests a complex interaction between drift and the learning dynamics — perhaps small drift destabilizes the learned policy while larger drift provides enough signal for re-learning.</p>
+<h3>E6: Learning Rate (3 runs)</h3>
+<p>Counterintuitive: lr=0 (no learning) gives the HIGHEST speed (207) and N (1.32). Learning slightly reduces activity. This could mean:
+- The learned policy is more conservative than the unlearned one.
+- Or: without learning, the brain outputs larger (unrefined) signals that drive more activity.</p>
+<h3>L4/E3: Force Factor (7 runs)</h3>
+<p>Clean monotonic activation: ff=0 → no motion, ff=1 → full activity. P drops as activity increases (homeostatic cost of effort). This is the "body autonomy" axis — the physics sets the floor, and the brain modulates within it.</p>
+<h3>D1: Drive Persistence (3 runs, 600 frames)</h3>
+<p>No monotonic increase in re-engagement time with disruption level. The "brief" condition actually shows HIGHER N and speed than control, suggesting the brief disruption may have a transient activating effect rather than a persistent impairing one.</p>
+<p><strong>Caveat:</strong> Only 600 frames per run. The disruption windows may be too short to produce measurable persistence effects. Needs longer runs (≥50k frames as planned).</p>
+<h3>D2: Flexibility Under Blockage (2 runs, 600 frames)</h3>
+<p>Both conditions show a drop in velocity-direction entropy after blockage:
+- Intact: vdiv 0.948 → 0.921 (Δ = -0.027)
+- Disrupted: vdiv 0.894 → 0.863 (Δ = -0.031)</p>
+<p>The self-model does NOT protect against the diversity loss from blockage. If anything, the disrupted condition starts from a lower baseline and drops slightly more. The predicted "self-model amplifies flexibility" effect is absent.</p>
+<p><strong>Possible explanations:</strong>
+1. The vdiv metric (direction entropy) may not capture the right aspect of "flexibility." Repertoire diversity might be better measured by spatial pattern variety or behavioral sequence diversity.
+2. 600 frames is too short — the blockage events (mean duration ~10 frames) are a small fraction of the run, and the post-blockage window (120 frames) may include recovery from other transients.
+3. The self-model's role in flexibility may operate at a longer timescale (strategy switching) than what vdiv captures (instantaneous direction spread).</p>
+<h3>A1: Report vs Dynamics Dissociation (1 run vs base)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>a1 (disrupted)</th>
+<th>base (control)</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N</td>
+<td>1.209</td>
+<td>1.251</td>
+<td>-0.042</td>
+</tr>
+<tr>
+<td>G</td>
+<td>0.341</td>
+<td>0.341</td>
+<td>~0</td>
+</tr>
+<tr>
+<td>P</td>
+<td>0.087</td>
+<td>0.096</td>
+<td>-0.009</td>
+</tr>
+<tr>
+<td>speed</td>
+<td>196.9</td>
+<td>358.4</td>
+<td><strong>-161.5</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The "report" metrics (N, G, P) are nearly identical between disrupted and control, while the physical dynamics (speed) differ substantially. This is a <strong>weak positive</strong> for the A1 hypothesis: the report is more robust than the behavior. However, with n=1 this is not statistically meaningful.</p>
+<h3>L1: Causal Intervention (1 run, 600 frames)</h3>
+<p>The latent kick at frame 198 shows NO decay — speed increases from 55 to 74 over the next 30 frames. But this is confounded by convergence: the system was still ramping up (speed went from ~38 in Q1 to ~177 in Q4 of the full run). The kick happened during the transient, not at steady state.</p>
+<p><strong>Verdict:</strong> Uninterpretable at this timescale. Needs ≥50k frames with the kick at a well-established steady state.</p>
+<h3>A2: Report–Gap Correlation (5 seeds)</h3>
+<p>mean_true_r = -0.034, 0/5 seeds significant. The brain's latent output is NOT correlated with the intention-execution gap. Combined with L0 (h linearly predicts speed/momentum), this means the report tracks <em>activity level</em>, not <em>intentional alignment</em>.</p>
+<p><strong>Interpretation:</strong> The "report" in this system is a motor-level signal (how much am I moving?), not a goal-level signal (am I achieving my intention?). This is a level-0 report, not a self-model in the theoretical sense. To get a goal-level report, the brain would need to compare its target state with the current state — which is what G measures, but G is computed externally, not from h.</p>
+<hr />
+<h2>Structural Insights (Meta-Observations)</h2>
+<h3>1. The System Has Two Timescales</h3>
+<ul>
+<li><strong>Fast (physics):</strong> Particle interactions, forces, collisions → sets the activity level. Dominated by force_factor and friction.</li>
+<li><strong>Slow (brain):</strong> Learning, setpoint adjustment, strategy switching → modulates within the physical regime. Dominated by learning_rate and drift.</li>
+</ul>
+<p>The authority parameters operate on the slow timescale but are too weak to overcome the fast-timescale physics in the tested range. This is analogous to a thermostat that can't override the heating system's output limits.</p>
+<h3>2. The N–G Anti-Correlation Suggests a "Success-Driven Exploration" Mode</h3>
+<p>Instead of "explore when uncertain" (the standard active inference prediction), this system shows "explore when succeeding." Possible mechanisms:
+- When the gap is small, the brain has "slack" to experiment with new strategies.
+- When the gap is large, the brain is in a "correction mode" that suppresses exploration.
+- This is actually consistent with a <strong>risk-sensitive</strong> policy: explore when you're doing well (low risk), be conservative when you're struggling (high risk).</p>
+<p>This is a theoretically interesting alternative to the standard free-energy minimization prediction and could be a genuine finding if replicated.</p>
+<h3>3. Homeostasis (P) is Robust to Disruption</h3>
+<p>Across all disruption levels (E4: ds=0 to 0.1), P stays in the 0.07–0.10 range. The brain maintains its internal setpoints even when the body is disabled. This suggests:
+- The homeostatic mechanism operates on the brain's <em>internal</em> state, not the body's actual state.
+- Or: the setpoints are so easy to satisfy (low threshold) that they're always met regardless of external conditions.</p>
+<p>The second interpretation is more likely given that P values are low (0.05–0.10 means only 5–10% of setpoints are satisfied). The "homeostasis" metric may be too lenient to be informative.</p>
+<h3>4. Multiple Attractors / Bistability</h3>
+<p>The spectral analysis reveals at least two dynamical regimes:
+- <strong>Slow mode:</strong> Peak frequency 0.0003–0.003 cycles/frame (period ~300–3000 frames). Seeds s7, s8, s10, s11.
+- <strong>Fast mode:</strong> Peak frequency 0.49 cycles/frame (period ~2 frames). Seed s9.</p>
+<p>This bistability means that "the system's behavior" is not a single thing — it depends on which attractor the initial conditions land in. This has implications for:
+- Statistical power: mixing regimes inflates variance.
+- Interpretation: an effect that's present in one regime but absent in another will appear as "no effect" in a pooled analysis.
+- Theory: the system may need to be characterized <em>per-regime</em>, not globally.</p>
+<h3>5. Free Energy is Not Being Minimized</h3>
+<p>F(t) is flat or slightly increasing over 4000 frames. The system is NOT converging to a lower-energy state. This could mean:
+- The "free energy" metric (sum of squared clamped drive errors) is not the right measure of the variational free energy in the theory.
+- Or: the system is at a steady state where F is constant (not decreasing), which is consistent with a non-equilibrium steady state rather than a minimization process.
+- Or: the timescale for F reduction is longer than 4000 frames.</p>
+<hr />
+<h2>Methodological Issues</h2>
+<h3>Critical</h3>
+<ol>
+<li>
+<p><strong>Convergence:</strong> ~40% of base seeds don't reach steady state in 4000 frames. All analyses should use a convergence check (e.g., CV &lt; 0.1 over the last quarter) and exclude non-converged runs, or extend to 50k+ frames.</p>
+</li>
+<li>
+<p><strong>Single-seed experiments:</strong> D1, D2, A1, L1, E3-E6, J2, L4 all have n=1. No statistical tests are possible. The overpowered run (seeds=5) should include these families.</p>
+</li>
+<li>
+<p><strong>L1 confound:</strong> The kick happens at frame 198/600 = 33%, which is during the convergence transient. Needs steady-state preconditioning.</p>
+</li>
+</ol>
+<h3>Important</h3>
+<ol>
+<li><strong>Authority range too narrow:</strong> uf=0–1.5, bg=0.5–3.0 produces no measurable effect. Need either:</li>
+<li>Much higher gains (bg=10–100) to see saturation/instability.</li>
+<li>
+<p>Or: weaken the physics (lower force_factor) so the brain's signals are a larger fraction of total force.</p>
+</li>
+<li>
+<p><strong>P metric is uninformative:</strong> Values cluster at 0.05–0.10 with little variation. The threshold (tauP) may be too lenient, or the setpoints may be trivially satisfied. Needs recalibration.</p>
+</li>
+<li>
+<p><strong>vdiv may not capture "flexibility":</strong> Velocity-direction entropy measures instantaneous directional spread, not behavioral repertoire over time. A better metric might be:</p>
+</li>
+<li>Number of distinct spatial patterns (k-means on position clusters over a window).</li>
+<li>Behavioral sequence diversity (n-gram entropy of motor activation patterns).</li>
+<li>Strategy switching rate (change in dominant force direction).</li>
+</ol>
+<h3>Minor</h3>
+<ol>
+<li>
+<p><strong>F range is narrow:</strong> 61–93 across all runs. The J1 inverted-U test needs a wider F range to be informative. The j1 family (satisfied/desaturated/damaged) should help.</p>
+</li>
+<li>
+<p><strong>GPU nondeterminism:</strong> Pre-existing issue. Two identical GPU runs can differ in final hash. Doesn't affect analyses (multi-seed variance handles it) but means exact reproducibility of single runs is not guaranteed.</p>
+</li>
+</ol>
+<hr />
+<h2>Next Steps (Prioritized)</h2>
+<h3>P0: Fix the Overpowered Run Configuration</h3>
+<p>The current overpowered run (260 tasks, ~27h) includes base + e1 with 5 seeds but does NOT include d1/d2/a1/l1/e4/e6/j2 at multi-seed. <strong>Add these to the long-run set:</strong></p>
+<pre><code class="language-python"># In build_tasks, add to LONG_EXPS or the main task list:
+LONG_EXPS = {&quot;e4&quot;, &quot;e6&quot;, &quot;j2&quot;, &quot;d1&quot;, &quot;d2&quot;, &quot;a1&quot;, &quot;l1&quot;}  # currently {e4, e6, j2, d1}
+</code></pre>
+<p>This will add ~50 more runs (7 families × 5 seeds × ~3 conditions) at 50k frames each. Total estimate: +15h → ~42h total. Still under a week.</p>
+<h3>P1: Extend Frames for Self-Modeling Experiments</h3>
+<p>D1/D2/L1 need ≥50k frames to be interpretable:
+- D1: disruption windows need to be a meaningful fraction of the run (currently 600 frames = ~2% blockage).
+- L1: kick must happen at steady state (frame &gt; 10k of 50k).
+- D2: post-blockage recovery needs time to unfold.</p>
+<p>The <code>long_frames=50000</code> default already handles this for the long-run set. Just need to ensure d2/a1/l1 are included.</p>
+<h3>P2: Widen Authority Range</h3>
+<p>Add a dedicated "high-authority" family:</p>
+<pre><code class="language-python"># New: e7_high_authority — bg=10, 25, 50, 100 at uf=1.5
+for bg in [10.0, 25.0, 50.0, 100.0]:
+    add(Task(f&quot;e7_bg{bg}_s{s}&quot;, &quot;e7&quot;, base_cfg(brain_gain=bg, urge_force=1.5), seed=s))
+</code></pre>
+<p>This tests whether the system eventually shows authority effects (inverted-U, instability, or continued flatness) at higher gains. If still flat → the physics truly dominates and the theory's "authority" parameter needs rethinking.</p>
+<h3>P3: Recalibrate P Metric</h3>
+<p>The current P (fraction of setpoints within tauP) is uninformative (always 0.05–0.10). Options:
+- Tighten tauP from current value to make P more discriminative.
+- Or: use a continuous metric (mean |error| / scale instead of binary threshold).
+- Or: drop P and rely on F (free energy) as the homeostasis measure.</p>
+<h3>P4: Better Flexibility Metric for D2</h3>
+<p>Replace or supplement vdiv with:</p>
+<pre><code class="language-python">def repertoire_diversity_temporal(P, window=100, n_windows=5):
+    &quot;&quot;&quot;Count distinct spatial patterns across time windows.&quot;&quot;&quot;
+    # For each window, compute a &quot;pattern signature&quot; (e.g., top-3 cluster centroids)
+    # Count how many distinct signatures appear across all windows.
+    ...
+</code></pre>
+<h3>P5: Regime Classification</h3>
+<p>Before pooling across seeds, classify each run into a dynamical regime:</p>
+<pre><code class="language-python">def classify_regime(N_series):
+    &quot;&quot;&quot;Classify as 'slow', 'fast', or 'transient' based on spectral peak.&quot;&quot;&quot;
+    freqs, P = power_spectrum(N_series)
+    peak_freq = freqs[np.argmax(P[1:]) + 1]
+    if peak_freq &gt; 0.1:
+        return &quot;fast&quot;
+    elif peak_freq &lt; 0.01:
+        return &quot;slow&quot;
+    else:
+        return &quot;transient&quot;
+</code></pre>
+<p>Then report results per regime. This may reveal that the N–G anti-correlation is only present in one regime.</p>
+<h3>P6: Write the "What We Actually Found" Paper Section</h3>
+<p>The data tells a coherent story that's different from the original hypothesis:
+1. The brain tracks the body (L0/L2 pass).
+2. The brain's report is an activity-level signal, not a goal-level signal (A2 fail + L0 pass).
+3. Physical forces dominate behavioral outcomes; authority is irrelevant in the tested range (E1 flat).
+4. Disruption degrades behavior but not the report (E4 + A1 weak positive).
+5. The system explores when succeeding, not when struggling (N–G anti-correlation).
+6. There is no evidence of free-energy minimization or self-corrective dynamics at this timescale.</p>
+<p>This is a valid and publishable result: it characterizes what the system DOES do, even though it doesn't match the original predictions. The "failure" to confirm H1/H2/J1 is itself informative — it tells us the theory's parameter space needs revision.</p>
+<hr />
+<h2>Proposed Meta-Analyses</h2>
+<h3>MA-1: Effect Size Hierarchy</h3>
+<p>Rank all manipulations by their effect on speed (the most sensitive readout):</p>
+<table>
+<thead>
+<tr>
+<th>Manipulation</th>
+<th>Δspeed</th>
+<th>Cohen's d</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Force factor 0→1</td>
+<td>+145</td>
+<td>+3.5</td>
+<td>Physics dominates</td>
+</tr>
+<tr>
+<td>Disruption 0→0.1</td>
+<td>-92</td>
+<td>+3.0</td>
+<td>Self-model damage is powerful</td>
+</tr>
+<tr>
+<td>Brain gain 0.5→10</td>
+<td>+7 (J2)</td>
+<td>~0</td>
+<td>Authority irrelevant</td>
+</tr>
+<tr>
+<td>Learning rate 0→0.01</td>
+<td>-15 (E6)</td>
+<td>~0.1</td>
+<td>Learning slightly dampens</td>
+</tr>
+<tr>
+<td>Drift 0→0.005</td>
+<td>+21 (E5)</td>
+<td>~0.2</td>
+<td>Non-monotonic, complex</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Takeaway:</strong> Physical manipulations &gt;&gt; cognitive manipulations. The system is a physics engine with a weak brain attached, not a brain with a physics engine.</p>
+<h3>MA-2: Convergence vs. Effect Size</h3>
+<p>Check whether effects are stronger in converged vs. non-converged runs:
+- Converged (CV &lt; 0.1): do the E4/E6 effects hold?
+- Non-converged: are the "effects" just convergence artifacts?</p>
+<p>This is critical for L1 (kick during transient) and potentially for D1 (re-engagement during convergence).</p>
+<h3>MA-3: Regime-Stratified Analysis</h3>
+<p>Split all runs into fast/slow/transient regimes (see P5). Then:
+- Does the N–G anti-correlation hold within each regime?
+- Are the L0/L2 passes regime-specific?
+- Does disruption affect regimes differently?</p>
+<h3>MA-4: Timescale Analysis</h3>
+<p>For each metric (N, G, P, F, speed), compute:
+- Autocorrelation decay time (how fast does the signal "forget" its past?)
+- Power-law exponent of the PSD (is it 1/f, white, or red?)
+- Compare across regimes and conditions.</p>
+<p>This tells us whether the brain operates at a different timescale than the body (the core somatic-coupling question).</p>
+<h3>MA-5: Information-Theoretic Coupling</h3>
+<p>Compute transfer entropy from h(t) → P(t+1) vs. P(t) → h(t+1):
+- If h→P &gt; P→h: the brain <em>drives</em> the body (top-down control).
+- If P→h &gt; h→P: the body <em>informs</em> the brain (bottom-up sensing).
+- If both are high: mutual coupling (somatic loop).</p>
+<p>This directly tests the "somatic coupling" hypothesis with a model-free information-theoretic measure. Requires longer time series (≥10k frames) for reliable estimation.</p>
+<hr />
+<h2>Summary Verdict</h2>
+<p>The experiment suite has produced <strong>two clean passes</strong> (L0, L2), <strong>one strong dose-response</strong> (E4), and <strong>one surprising structural relationship</strong> (N–G anti-correlation). The original hypotheses (H1 inverted-U, H2 trade-off triangle, J1 free-energy U) are <strong>not supported in the tested parameter range</strong>, but this is primarily a <strong>power/range issue</strong> rather than a clean disconfirmation.</p>
+<p>The most important next step is to <strong>run the overpowered set with self-modeling experiments included at 50k frames and 5 seeds</strong>, which will take ~42h and will either confirm or refute the self-modeling predictions (D1/D2/A1/L1) with actual statistical power.</p>
+<p>The N–G anti-correlation is the most theoretically interesting finding and should be investigated further (MA-3, MA-4). If it replicates across regimes and timescales, it represents a genuine alternative to the standard "explore under uncertainty" prediction and could reshape the theory.</p></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

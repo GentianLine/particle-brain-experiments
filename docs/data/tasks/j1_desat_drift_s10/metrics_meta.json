@@ -1,0 +1,10 @@
+{
+  "task_id": "j1_desat_drift_s10",
+  "samples": 4000,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 4000,
+  "created_unix": 1796161337,
+  "missing_metric_keys": []
+}

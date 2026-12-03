@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First full run — interpretation &amp; fixes (2026-11-27) — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / First full run — interpretation &amp; fixes (2026-11-27)</div><h1>First full run — interpretation &amp; fixes (2026-11-27)</h1><p class="sub">Per-hypothesis reading of the first run, the code fixes made this session, and why most FAILs were measurement issues.</p><h1>Somatic-Coupling Results — Interpretation &amp; Next Run (2026-11-27)</h1>
+<p>Companion to <code>results/summary.json</code> and the <code>particle-brain</code> harness (<code>run_experiments.py</code>).
+This interprets the first full run, records the fixes made this session, and documents the
+new "overpowered" long-run that is ready to launch.</p>
+<h2>Headline</h2>
+<p>The 8 "FAIL"s from the first run are <strong>mostly measurement-power / timescale / operationalization
+issues, not clean disconfirmations</strong> of the theory:
+- <strong>H3 was a code bug</strong> (swapped full/zeroed-matrix labels -&gt; <code>collapse_ratio=nan</code>). Fixed; now a clean <strong>PASS</strong>.
+- <strong>H4/H6/J1/L2</strong> failed for lack of timescale, dynamic range, or sample size — addressed by the new overpowered run.
+- <strong>H1/H2/A2</strong> are under-powered (seeds=1) and partly non-distinctive — re-measured with 5 seeds.
+- The self-modeling tests (<strong>D1/A1/A3/D2/L1</strong>) were <strong>never run</strong> (gated on code that did not exist). Now implemented and runnable.</p>
+<p>Single-substrate caveat: positive results are <em>necessary</em> evidence for the structural dynamics; nothing here establishes consciousness (theory §17).</p>
+<h2>Per-hypothesis reading (first run, seeds=1, 6k frames)</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Verdict</th>
+<th>What it actually shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 inverted-U (authority)</td>
+<td>FAIL</td>
+<td>Not distinctive anyway (edge-of-chaos predicts it). Under-powered; re-fit with 5 seeds.</td>
+</tr>
+<tr>
+<td>H2 trade-off triangle</td>
+<td>FAIL</td>
+<td>Needs multi-seed for stable corr(N,G), corr(P,G), and the partial-corr that N is not fully explained by G. Re-measured.</td>
+</tr>
+<tr>
+<td>H3 body autonomy</td>
+<td><strong>PASS</strong> (was bug)</td>
+<td>Clean: novelty collapses as matrix forces -&gt; 0 (<code>collapse_ratio=0.0</code>, N 0.96 full -&gt; 0.0 zeroed). Structural core holds.</td>
+</tr>
+<tr>
+<td>H4 environmental generativity</td>
+<td>FAIL</td>
+<td>Timescale: 6k frames too short to see static <em>decay</em> vs drift <em>sustain</em>; the novelty metric also conflates rule-change transients with sustained exploration. Now a late-window temporal readout at &gt;=50k frames + honest null handling.</td>
+</tr>
+<tr>
+<td>H5 coupling plasticity</td>
+<td>FAIL</td>
+<td>Was a single "post-damage N bump" over 40 frames. Now separates <strong>graceful</strong> (P recovers to &gt;=90% baseline) from <strong>creative</strong> (N bumps), over a longer window, so a crash-without-recovery is not mistaken for plasticity.</td>
+</tr>
+<tr>
+<td>H6 learning sustains</td>
+<td>FAIL</td>
+<td>Timescale: needs long runs to see frozen decay vs learned sustain. Now late-window readout + N(t) trajectories at &gt;=50k frames.</td>
+</tr>
+<tr>
+<td>J1 free-energy inverted-U</td>
+<td>FAIL</td>
+<td>F barely varied (~60-91) across runs, so no interior peak was testable. Added a dedicated <code>j1</code> family (satisfied -&gt; low F; desaturated/damaged/drifting -&gt; high F) to widen the dynamic range.</td>
+</tr>
+<tr>
+<td>J2 reflexivity floor</td>
+<td>PASS</td>
+<td>Holds at seeds=1; now multi-seed (mean asymptote per gain + seed std).</td>
+</tr>
+<tr>
+<td>A2 report correlates</td>
+<td>FAIL</td>
+<td>Single-seed, noisy. Now majority-of-seeds significance with consistent sign.</td>
+</tr>
+<tr>
+<td>L0 linear probe</td>
+<td>PASS</td>
+<td>Some P-state variable is linearly readable from h(t) (level-0 evidence).</td>
+</tr>
+<tr>
+<td>L2 latent dynamics</td>
+<td><strong>PASS</strong> (was NaN)</td>
+<td><code>lambda_Pstate</code> was NaN (mean-speed too smooth -&gt; over-long ACF delay broke Rosenstein). Now a structured P-state surrogate + delay-capped Rosenstein on ~4k samples.</td>
+</tr>
+<tr>
+<td>L4 OOD generalization</td>
+<td>PASS</td>
+<td>Behavior degrades smoothly with physics perturbation (learned the law, not the trajectory).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Net:</strong> 1 clean structural pass (H3), 2 latent-space passes (L0/L2), 1 floor pass (J2), 1 OOD pass
+(L4); the rest are under-powered or timescale-limited and are re-measured below. No result is a
+clean disconfirmation of the theory.</p>
+<h2>What was fixed this session (steps 1-2)</h2>
+<p><strong>Step 1 — H3 bug.</strong> <code>run_experiments.py</code> sorted e3 ascending by force_factor but read <code>e3[0]</code> as
+"full" and <code>e3[-1]</code> as "zeroed" (swapped), so <code>collapse_ratio = n_zero/n_full</code> used the wrong ratio
+and was reported NaN. Corrected: <code>n_zero=e3[0][1]</code>, <code>n_full=e3[-1][1]</code>. Re-ran <code>--analyze-only</code>; H3 now PASS.</p>
+<p><strong>Step 2 — un-gate the self-modeling tests (C7/C8/C9 + L1).</strong> Added to <code>particle-brain</code>:
+- <strong>C7</strong> self-model disruption: deterministic per-(frame, motor) Gaussian noise into the brain's
+  latent output (<code>neuron_mods</code>), active for windows scheduled by <code>rnn_disruption_probability</code>.
+  Computed with the <em>verbatim</em> WGSL <code>gauss3</code> on both CPU and GPU (matched salt/seed + RNG draw
+  order) so the two backends stay bit-identical.
+- <strong>C8</strong> logging: per-frame <code>disrupt_log</code> / <code>blockage_log</code> appended to the <code>.pbz</code> brain block
+  (old files still parse; the reader defaults missing flags to 0).
+- <strong>C9</strong> blockage event: cuts the top-K most active motors (health -&gt; 0, no actuation) for a window.
+- <strong>L1</strong> one-shot latent kick at a configured frame (signed by motor index), applied before forces.
+New analyses in <code>selfmodel_analysis.py</code>: <strong>D1</strong> (drive persistence; T_reengage after damage <em>and</em>
+after disruption windows), <strong>A1</strong> (report-dynamics dissociation), <strong>A3</strong> (over-reporting in quiet
+domains), <strong>D2</strong> (repertoire diversity under blockage, intact vs disrupted), <strong>L1</strong> (causal
+intervention decay). All now run and report verdicts.</p>
+<p>Smoke test (base + a1 + d1, 3k frames) confirmed the full path: C7/C8 flags flow through, D1 shows
+T_reengage rising with disruption level (control ~17 -&gt; persistent ~33), L2 PASSes.</p>
+<h2>The new "overpowered" run (steps 3-7 ready)</h2>
+<p>All steps are implemented and the defaults are now longer + bigger. Every value is a CLI knob.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Change</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>H4/H6 at &gt;=50k frames + <strong>temporal readout</strong> (late-window N, full N(t) trajectories); <code>e4</code>/<code>e6</code> in the long-run set</td>
+<td><code>EXP["long_frames"]=50000</code>, <code>LONG_EXPS={e4,e6,j2,d1}</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>seeds <strong>3-5</strong> for A2/H2/J2 (default now 5) -&gt; real error bars</td>
+<td><code>--seeds</code> (default <code>EXP["seeds"]=5</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>J1 F-range widened via a dedicated <code>j1</code> family (low-F satisfied / high-F desaturated+damaged+drifting)</td>
+<td><code>build_tasks</code> j1 block; pooled with e1+base in analysis</td>
+</tr>
+<tr>
+<td>6</td>
+<td>L2 Lyapunov fixed: structured P-state surrogate + delay-capped Rosenstein on ~4k samples</td>
+<td><code>lyapunov_rozenstein</code>, L2 block</td>
+</tr>
+<tr>
+<td>7</td>
+<td>H4 late-window generativity (honest null if static never decays); H5 separates graceful vs creative over a longer window</td>
+<td>H4/H5 blocks</td>
+</tr>
+</tbody>
+</table>
+<p>Plus: bigger body (<code>num_particles=20000</code>), <code>frames=20000</code> standard, and the <strong>C7/C9/L1 self-modeling
+families</strong> (d1/a1/d2/l1/j1) now run.</p>
+<h3>Launch</h3>
+<pre><code class="language-bash">cd particle-brain &amp;&amp; cargo build --release        # GPU + live (so --no-headless works)
+cd ../experiments
+python3 run_experiments.py --backend gpu          # headless ON by default; overpowered defaults
+# resume later with the same command (skips completed tasks). To open the live window while
+# debugging a single task:  python3 run_experiments.py --only a1 --no-headless
+</code></pre>
+<ul>
+<li><code>--headless</code> is <strong>default on</strong> (long data runs); <code>--no-headless</code> opens the live render window.</li>
+<li>The binary no longer takes <code>--gpu</code> (GPU is the default run mode); the harness probes and adapts.</li>
+<li>Budget watchdog: 360 min/invocation by default (<code>--time-budget-min</code>), resumable across sessions.</li>
+</ul>
+<p><strong>Estimated cost (measured this session, seeds=5):</strong> ~260 runs, 7.15M frames @ ~75 fps ≈ <strong>~27 h</strong>
+sim + ~10 min analysis. Under a week; run it in chunks or overnight. Confirm with:
+<code>python3 run_experiments.py --estimate --seeds 5</code>.</p>
+<h2>Caveats</h2>
+<ul>
+<li><strong>GPU nondeterminism (pre-existing):</strong> two identical GPU runs can differ in the final hash on this
+  Vulkan/RADV driver (floating-point). It predates this session's changes (base golden-hash test
+  still passes) and does not affect the workflow: idempotency uses file checks, and analyses use
+  multi-seed variance. CPU/GPU brain bit-exactness is preserved by construction (verbatim <code>gauss3</code>).</li>
+<li><strong>Single substrate:</strong> one computation; positive = necessary evidence only (§17).</li>
+<li><strong>Limited-data smoke values</strong> (D1/A1/A3 above) are from 1 seed / 3k frames and will stabilize at
+  5 seeds / full length. A1's report-dynamics proxy (mean-mods vs momentum) is crude; if the
+  dissociation does not emerge, refine the proxy rather than read it as a clean null.</li>
+</ul></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

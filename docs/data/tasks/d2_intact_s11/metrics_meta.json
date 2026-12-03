@@ -1,0 +1,10 @@
+{
+  "task_id": "d2_intact_s11",
+  "samples": 9587,
+  "num_particles": 0,
+  "num_types": 7,
+  "num_brains": 12,
+  "source_states": 9587,
+  "created_unix": 1796153154,
+  "missing_metric_keys": []
+}

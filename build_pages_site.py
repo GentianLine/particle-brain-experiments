@@ -1,0 +1,666 @@
+#!/usr/bin/env python3
+"""Build the GitHub Pages site for the particle-brain somatic-coupling experiments.
+
+Generates a static site in ./docs (served as-is by the empty Pages workflow):
+  index.html            landing page / site map
+  design/               experiment design documents (rendered markdown)
+  analysis/             dated analysis reports (rendered markdown)
+  screenshots/          interactive gallery + curated highlights + per-task pages
+  data/                 metrics CSVs, npz records, telemetry, configs, plots
+  assets/screenshots/   key-frame PNGs
+  src/                  original markdown files (download)
+  .github/workflows/   empty Pages workflow (no Jekyll)
+
+Usage: python3 build_pages_site.py   (idempotent; wipes and rebuilds ./docs)
+"""
+import csv, json, os, re, shutil, sys
+from pathlib import Path
+import markdown as md_lib
+
+ROOT = Path(__file__).resolve().parent
+DOCS = ROOT / "docs"
+RESULTS = ROOT / "results"
+SMOKE = ROOT / "puppet_smoke"
+
+colors = {"PASS": "#2ecc71", "FAIL": "#e05d5d"}
+
+FAMILY_DESC = {
+    "base": "Control run — no perturbations. The reference world: particle-life matter with 12 emergent brains.",
+    "a1": "A1 — report/dynamics dissociation under self-model disruption (does the internal *report* degrade more than behavior?).",
+    "e1": "E1 — authority sweep: urge_force × brain_gain grid (inverted-U test for novelty).",
+    "d1_ctrl": "D1 control — drive-persistence baseline after neuron damage.",
+    "d1_brief": "D1 brief — brief self-model disruption, then re-engagement after damage.",
+    "d1_persist": "D1 persist — persistent self-model disruption, then re-engagement after damage.",
+    "d2_intact": "D2 intact — repertoire diversity under motor blockage (intact brain).",
+    "d2_disrupt": "D2 disrupt — same blockage with a disrupted brain (does the self-model protect flexibility?).",
+    "j1_sat": "J1 saturated regime — controller satisfied, free energy F expected low.",
+    "j1_desat_bg0": "J1 desaturated — brain_gain=0 + neuron damage: controller removed, aggregate drive error F held high.",
+    "j1_desat_drift": "J1 desaturated + drifting world (environmental drift on top of the desaturated regime).",
+    "j2": "J2 — reflexivity floor: does the intention–execution gap close as brain gain grows?",
+    "l1": "L1 — one-shot latent kick: causal intervention, looking for self-corrective decay.",
+    "l4": "L4 — out-of-distribution generalization under physics perturbation.",
+    "e3": "E3 — force-factor sweep (body-autonomy axis of the physics).",
+    "e4": "E4 — self-model disruption strength (dose-response on N/G/P/speed).",
+    "e5": "E5 — weight drift in the brain.",
+    "e6": "E6 — learning-rate comparison (frozen vs learned brain).",
+    "m_": "M-family — metabolic complexity: brain size (motors/senses) × food constraint.",
+    "deadbody": "Puppet experiment: dead body — electrical signaling disabled AND autonomous matter rules zeroed (a non-functioning body control).",
+    "puppet_a8g5": "Perfect puppet a8g5 — autonomous matter rules zeroed, brain 'strings' active at urge_force=8 / brain_gain=5.",
+    "puppet_a10g6": "Perfect puppet a10g6 — autonomous matter rules zeroed, brain 'strings' active at urge_force=10 / brain_gain=6.",
+    "auton_a8g5": "Autonomy control a8g5 — same authority as the a8g5 puppet, but full autonomous matter dynamics.",
+    "auton_a10g6": "Autonomy control a10g6 — same authority as the a10g6 puppet, but full autonomous matter dynamics.",
+    "_calib": "Calibration run (not part of the hypothesis tests).",
+}
+
+PUPPET_SMOKE_DESC = {
+    "autonomous": "Smoke: fully autonomous body (matter rules on), 2500 frames.",
+    "dead_body": "Smoke: dead body (no electrical signaling, matter rules off), 2500 frames.",
+    "puppet": "Smoke: perfect puppet (matter rules off, strings active), 2500 frames.",
+}
+
+# ---------------------------------------------------------------- helpers
+
+def family_of(task: str) -> str:
+    for key in sorted(FAMILY_DESC, key=len, reverse=True):
+        if task.startswith(key.rstrip("_") + "_") or task == key:
+            return key
+    m = re.match(r"(m_[a-z]+_[a-z]+)", task)
+    if m: return "m_"
+    return task.split("_")[0]
+
+def seed_of(task: str) -> str:
+    m = re.search(r"_s(\d+)$", task)
+    return m.group(1) if m else "—"
+
+def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+def fmt(v, nd=3):
+    try:
+        f = float(v)
+        if f != f: return "—"
+        return f"{f:.{nd}f}"
+    except (TypeError, ValueError):
+        return "—"
+
+# ---------------------------------------------------------------- theme
+
+def nav(base: str) -> str:
+    items = [
+        ("🏠 Home", base + "index.html"),
+        ("📊 Dec 1 report", base + "analysis/2026-12-01-report.html"),
+        ("📈 Analysis", base + "analysis/index.html"),
+        ("🧪 Design", base + "design/index.html"),
+        ("🔦 Screenshots", base + "screenshots/index.html"),
+        ("✨ Highlights", base + "screenshots/highlights.html"),
+        ("🗂️ Data", base + "data/index.html"),
+    ]
+    links = "".join(f'<a href="{u}">{t}</a>' for t, u in items)
+    return f'<nav class="topnav">{links}<span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>'
+
+CSS = """
+:root{--bg:#0b0e14;--panel:#121722;--edge:#232b3a;--fg:#dfe6f2;--mut:#8a97ad;--acc:#5ea0ff;--hi:#ffd166;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.55;font-size:15px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.topnav{position:sticky;top:0;z-index:40;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--edge);padding:10px 24px;font-size:13.5px}
+.topnav a{color:var(--fg);padding:5px 10px;border-radius:8px}.topnav a:hover{background:var(--panel);text-decoration:none;color:var(--acc)}
+.topnav .repo{margin-left:auto;color:var(--mut)!important;font-size:12.5px}
+.wrap{max-width:1100px;margin:0 auto;padding:36px 28px 70px}
+.page{max-width:1500px}
+h1{font-size:26px;letter-spacing:.2px;margin:0 0 8px}
+h2{font-size:19px;border-bottom:1px solid var(--edge);padding-bottom:8px;margin-top:34px}
+h3{font-size:16px;margin-top:26px}
+.sub{color:var(--mut);font-size:14px;max-width:860px}
+code{background:#0e131d;border:1px solid var(--edge);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#0e131d;border:1px solid var(--edge);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.45}
+pre code{background:none;border:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--edge);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#0e131d;color:var(--mut);font-weight:600}
+tr:nth-child(even) td{background:#0d1119}
+table td img{max-width:220px;border-radius:6px;display:block;cursor:zoom-in}
+.note{background:#0e1a2b;border:1px solid #1f3a5f;border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;font-size:13.5px;color:#cfe0ff;margin:18px 0}
+.warn{background:#1d1409;border:1px solid #4a3a17;border-left:4px solid var(--hi)}
+card-grid, .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px 18px;display:block;color:var(--fg)}
+.card:hover{border-color:var(--acc);text-decoration:none}
+.card .t{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--fg)}
+.card .d{color:var(--mut);font-size:13px;line-height:1.45}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-right:6px}
+.badge.pass{background:#12331f;color:#7ee2a2;border:1px solid #1f5c38}
+.badge.fail{background:#331616;color:#f0a0a0;border:1px solid #5c2a2a}
+.badge.fam{background:#141b29;color:var(--acc);border:1px solid #2a3550}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kv span{background:#0e131d;border:1px solid var(--edge);border-radius:6px;padding:3px 9px;font-variant-numeric:tabular-nums;font-size:12.5px}
+.kv b{color:var(--mut);font-weight:500}
+.grid-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.frame-card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.frame-card img{width:100%;display:block;background:#000;cursor:zoom-in}
+.frame-meta{padding:10px 12px;font-size:12.5px;color:var(--mut)}
+.frame-meta b{color:var(--fg)}
+footer{padding:26px 28px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--edge);text-align:center}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:14px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:50;align-items:center;justify-content:center;padding:24px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92vw;max-height:92vh;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+.lb-cap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#cfe0ff;font-size:14px;text-align:center;max-width:80vw}
+.lb-x{position:absolute;top:16px;right:24px;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+"""
+
+LIGHTBOX_JS = """
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+"""
+
+def page(title: str, base: str, body: str, extra_head: str = "") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)} — particle-brain experiments</title>
+<link rel="stylesheet" href="{base}style.css">{extra_head}
+</head><body>
+{nav(base)}
+<div class="wrap page">{body}</div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+{LIGHTBOX_JS}
+</body></html>"""
+
+# ---------------------------------------------------------------- steps
+
+def wipe():
+    if DOCS.exists():
+        shutil.rmtree(DOCS)
+    for d in [DOCS / "assets/screenshots", DOCS / "data/tasks", DOCS / "data/metrics",
+              DOCS / "data/plots", DOCS / "design", DOCS / "analysis", DOCS / "notes",
+              DOCS / "screenshots", DOCS / "src"]:
+        d.mkdir(parents=True)
+
+def copy_assets():
+    n_png = 0
+    for taskdir in sorted(RESULTS.iterdir()):
+        ss = taskdir / "screenshots"
+        if not ss.is_dir(): continue
+        dest = DOCS / "assets/screenshots" / taskdir.name
+        dest.mkdir(parents=True, exist_ok=True)
+        for png in sorted(ss.glob("*.png")):
+            shutil.copy2(png, dest / png.name); n_png += 1
+    if SMOKE.exists():
+        for sm in sorted(SMOKE.iterdir()):
+            ss = sm / "screenshots"
+            if not ss.is_dir(): continue
+            dest = DOCS / "assets/screenshots" / f"puppet_smoke_{sm.name}"
+            dest.mkdir(parents=True, exist_ok=True)
+            for png in sorted(ss.glob("*.png")):
+                shutil.copy2(png, dest / png.name); n_png += 1
+    # plots
+    for p in sorted((RESULTS / "plots").glob("*.png")):
+        shutil.copy2(p, DOCS / "data/plots" / p.name)
+    # metrics csvs (skip caches)
+    for c in sorted((RESULTS / "metrics").glob("*.csv")):
+        shutil.copy2(c, DOCS / "data/metrics" / c.name)
+    # summary
+    shutil.copy2(RESULTS / "summary.json", DOCS / "data/summary.json")
+    # per-task compact records
+    for taskdir in sorted(RESULTS.iterdir()):
+        has = [taskdir / f for f in ["metrics.npz", "metrics_meta.json", "telemetry.csv", "config.json", "manifest.json"] if (taskdir / f).exists()]
+        if not has: continue
+        dest = DOCS / "data/tasks" / taskdir.name
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in has:
+            shutil.copy2(f, dest / f.name)
+    # original markdown (download)
+    src_files = [ROOT / n for n in ["METABOLIC_COMPLEXITY_EXPERIMENT.md", "PUPPET_EXPERIMENT_DESIGN.md",
+                                    "ANALYSIS_2026-11-28.md", "RESULTS_2026-11-27_interpretation.md",
+                                    "AGENT_PROMPT_stomachs_plants.md"]]
+    src_files += [RESULTS / n for n in ["REPORT_2026-12-01.md", "summary.md", "SCREENSHOTS.md", "SCREENSHOTS_HIGHLIGHTS.md"]]
+    for f in src_files:
+        if f.exists():
+            shutil.copy2(f, DOCS / "src" / f.name)
+    return n_png
+
+def relink(text: str) -> str:
+    """Rewrite markdown link targets to site paths (pages sit one level under docs/)."""
+    mapping = {
+        "results/REPORT_2026-12-01.md": "../analysis/2026-12-01-report.html",
+        "REPORT_2026-12-01.md": "../analysis/2026-12-01-report.html",
+        "ANALYSIS_2026-11-28.md": "../analysis/2026-11-28-full-analysis.html",
+        "RESULTS_2026-11-27_interpretation.md": "../analysis/2026-11-27-first-run.html",
+        "METABOLIC_COMPLEXITY_EXPERIMENT.md": "../design/metabolic-complexity.html",
+        "PUPPET_EXPERIMENT_DESIGN.md": "../design/puppet-experiment.html",
+        "results/summary.json": "../data/summary.json",
+        "summary.json": "../data/summary.json",
+        "results/summary.md": "../data/index.html",
+        "summary.md": "../data/index.html",
+        "SCREENSHOTS_HIGHLIGHTS.md": "../screenshots/highlights.html",
+        "screenshots_highlights.html": "../screenshots/highlights.html",
+        "SCREENSHOTS.md": "../screenshots/all-tasks.html",
+        "screenshots.html": "../screenshots/index.html",
+    }
+    def repl(m):
+        target = m.group(1).strip()
+        if target.startswith(("http", "#", "mailto:")) or target.startswith("../"):
+            return m.group(0)
+        for k, v in mapping.items():
+            if target == k:
+                return f"]({v})"
+        # results/plots images
+        if target.startswith("results/plots/") or target.startswith("plots/"):
+            return "](" + "../data/" + target.replace("results/", "") + ")"
+        return m.group(0)
+    text = re.sub(r"\]\(([^)]+)\)", repl, text)
+    # bare relative image refs ![..](task/screenshots/frame.png) -> assets
+    def img_repl(m):
+        target = m.group(1).strip()
+        if "/screenshots/frame_" in target and not target.startswith("../"):
+            return f"](../assets/screenshots/{target.split('/screenshots/')[1]})"
+        return m.group(0)
+    text = re.sub(r"!\[[^]]*\]\(([^)]+)\)", img_repl, text)
+    return text
+
+def render_md(src: Path, title: str, intro: str) -> str:
+    raw = src.read_text()
+    body = md_lib.markdown(relink(raw), extensions=["tables", "fenced_code"])
+    head = f'<div class="crumb"><a href="../index.html">Home</a> / {esc(title)}</div>'
+    head += f'<h1>{esc(title)}</h1><p class="sub">{intro}</p>'
+    return page(title, "../", head + body)
+
+# ---------------------------------------------------------------- markdown pages
+
+def build_doc_pages():
+    (DOCS / "design" / "metabolic-complexity.html").write_text(render_md(
+        ROOT / "METABOLIC_COMPLEXITY_EXPERIMENT.md", "M-family: Metabolic complexity × constraint",
+        "Design document for the M-family experiment: does morphological constraint select for neural (behavioral) complexity?"))
+    (DOCS / "design" / "puppet-experiment.html").write_text(render_md(
+        ROOT / "PUPPET_EXPERIMENT_DESIGN.md", "The 'perfect puppet' body — redesigned experiment",
+        "Why force_factor=0 never produced a puppet, and the redesign: zero only the autonomous matter rules, keep the brain's strings, crank authority."))
+    (DOCS / "analysis" / "2026-11-27-first-run.html").write_text(render_md(
+        ROOT / "RESULTS_2026-11-27_interpretation.md", "First full run — interpretation & fixes (2026-11-27)",
+        "Per-hypothesis reading of the first run, the code fixes made this session, and why most FAILs were measurement issues."))
+    (DOCS / "analysis" / "2026-11-28-full-analysis.html").write_text(render_md(
+        ROOT / "ANALYSIS_2026-11-28.md", "Full data analysis & next steps (2026-11-28)",
+        "74 multi-seed tasks + 27 exploratory runs: the good news, the bad news, and the surprising N–G anti-correlation."))
+    (DOCS / "analysis" / "2026-12-01-report.html").write_text(render_md(
+        RESULTS / "REPORT_2026-12-01.md", "Latest results report (2026-12-01)",
+        "Protocol v2 dataset: 159 ok tasks, seeds 7–11, 20k/50k-frame runs. Verdicts for all 17 tests and the reading of each main result."))
+    (DOCS / "notes" / "agent-prompt-stomachs-plants.html").write_text(render_md(
+        ROOT / "AGENT_PROMPT_stomachs_plants.md", "Agent prompt: stomachs & plants",
+        "Working agent prompt for the stomach/plant extension experiments."))
+
+# ---------------------------------------------------------------- galleries (adapt existing HTML)
+
+def adapt_gallery(src_html: Path, dest: Path, title_note: str):
+    h = src_html.read_text()
+    # image paths: <task>/screenshots/frame_X.png  -> ../assets/screenshots/<task>/frame_X.png
+    n_before = len(re.findall(r"[A-Za-z0-9_]+/screenshots/frame_\d+\.png", h))
+    h = re.sub(r"([\"'])((?:[A-Za-z0-9_]+(?:_[A-Za-z0-9]+)*)/screenshots/frame_\d+\.png)([\"'])",
+               lambda m: f"{m.group(1)}../assets/screenshots/{m.group(2).split('/')[0]}/{m.group(2).split('/')[-1]}{m.group(3)}", h)
+    # cross links
+    h = h.replace("./REPORT_2026-12-01.md", "../analysis/2026-12-01-report.html")
+    h = h.replace("'REPORT_2026-12-01.md'", "'../analysis/2026-12-01-report.html'")
+    h = h.replace("./screenshots_highlights.html", "highlights.html")
+    h = h.replace("./SCREENSHOTS.md", "all-tasks.html")
+    h = h.replace("./screenshots.html", "index.html")
+    # inject site nav after the header's sub div (first <div class=\"sub\">...<br> pattern is messy; add before </header>) 
+    n_after = len(re.findall(r"assets/screenshots/[A-Za-z0-9_]+/frame_\d+\.png", h))
+    assert n_before == n_after, f"gallery path rewrite incomplete: {n_before} -> {n_after}"
+    extra = ('<div style="margin-top:10px;font-size:13px">'
+             '<a href="../index.html">🏠 Home</a> · <a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a> · '
+             '<a href="../analysis/index.html">📈 Analysis timeline</a> · <a href="all-tasks.html">All task pages</a> · '
+             '<a href="../data/index.html">🗂️ Data & metrics</a></div>')
+    h = h.replace("</header>", extra + "</header>", 1)
+    dest.write_text(h)
+
+# ---------------------------------------------------------------- per-task screenshot pages
+
+def load_metric_rows(task: str):
+    p = DOCS / "data/metrics" / f"{task}.csv"
+    if not p.exists(): return {}
+    rows = {}
+    with open(p) as f:
+        r = csv.DictReader(f)
+        for row in r:
+            try: rows[int(row["frame"])] = row
+            except (ValueError, KeyError): pass
+    return rows
+
+def metrics_at(rows: dict, frame: int):
+    if not rows: return None
+    if frame in rows: return rows[frame]
+    best = min(rows.keys(), key=lambda k: abs(k - frame))
+    return rows[best] if abs(best - frame) <= 25 else None
+
+def build_task_page(task: str, desc: str, frames: list):
+    rows = load_metric_rows(task)
+    cfg = {}
+    cp = DOCS / "data/tasks" / task / "config.json"
+    if cp.exists():
+        try: cfg = json.loads(cp.read_text())
+        except Exception: pass
+    chips = []
+    for k in ["force_factor", "matter_rule_scale", "urge_force", "brain_gain", "electric_enabled"]:
+        if k in cfg:
+            v = cfg[k]
+            if isinstance(v, float) and v == int(v) and k != "force_factor": v = int(v)
+            chips.append(f'<span><b>{k}</b> {v}</span>')
+    imgs = []
+    for fr in frames:
+        m = metrics_at(rows, fr)
+        if m:
+            kv = (f"<span><b>N</b> {fmt(m['N'])}</span><span><b>G</b> {fmt(m['G'])}</span>"
+                  f"<span><b>P</b> {fmt(m['P'])}</span><span><b>speed</b> {fmt(m['speed'],1)}</span>")
+        else:
+            kv = "<span style='color:var(--mut)'>metrics not salvaged for this frame</span>"
+        imgs.append(f"""
+<div class="frame-card"><img zoom src="../assets/screenshots/{task}/frame_{fr:06d}.png" alt="{task} frame {fr}">
+<div class="frame-meta">frame <b>{fr:,}</b><div class="kv" style="margin-top:6px">{kv}</div></div></div>""")
+    data_links = []
+    for f, label in [("metrics.csv", "metrics CSV"), ("metrics.npz", "metrics npz"), ("telemetry.csv", "telemetry")]:
+        if (DOCS / "data/metrics" / f"{task}.csv").exists() and f == "metrics.csv":
+            data_links.append(f'<a href="../data/metrics/{task}.csv">{label} ↓</a>')
+        elif (DOCS / "data/tasks" / task / f).exists():
+            data_links.append(f'<a href="../data/tasks/{task}/{f}">{label} ↓</a>')
+    if (DOCS / "data/tasks" / task / "config.json").exists():
+        data_links.append(f'<a href="../data/tasks/{task}/config.json">config.json ↓</a>')
+    if (DOCS / "data/tasks" / task / "manifest.json").exists():
+        data_links.append(f'<a href="../data/tasks/{task}/manifest.json">manifest.json ↓</a>')
+    body = f"""
+<div class="crumb"><a href="index.html">Screenshot gallery</a> / <a href="all-tasks.html">All tasks</a> / {esc(task)}</div>
+<h1><span class="badge fam">{esc(family_of(task))}</span> {esc(task)} <span style="color:var(--mut);font-weight:400;font-size:16px">(seed {esc(seed_of(task))})</span></h1>
+<p class="sub">{esc(desc)}</p>
+<div class="kv">{ ''.join(chips) if chips else '' }</div>
+<div style="margin:8px 0 4px;font-size:13.5px">{' · '.join(data_links) if data_links else '<span style=\"color:var(--mut)\">no compact record salvaged yet</span>'}</div>
+<div class="grid-imgs">{''.join(imgs)}</div>
+<p><a href="index.html">← full interactive gallery</a> · <a href="highlights.html">curated highlights</a> · <a href="../analysis/2026-12-01-report.html">results report</a></p>
+"""
+    (DOCS / "screenshots" / f"{task}.html").write_text(page(task, "../", body))
+
+# ---------------------------------------------------------------- index pages
+
+def task_dirs():
+    return sorted(d.name for d in RESULTS.iterdir() if d.is_dir() and not d.name.startswith("metrics") and (d/"config.json").exists())
+
+def build_all_tasks():
+    tasks = task_dirs()
+    groups = {}
+    for t in tasks:
+        fam = family_of(t)
+        groups.setdefault(fam, []).append(t)
+    fam_order = [f for f in FAMILY_DESC if f in groups]
+    rest = [f for f in groups if f not in fam_order]
+    cards = []
+    for fam in fam_order + sorted(rest):
+        d = FAMILY_DESC.get(fam, "")
+        links = "".join(
+            f'<li><a href="{t}.html">{t}</a> <span style="color:var(--mut)">· seed {seed_of(t)}</span></li>' for t in groups[fam])
+        cards.append(f"<h3>{esc(fam)} <span class='badge fam'>{len(groups[fam])} runs</span><div class='sub' style='margin-bottom:8px'>{esc(d)}</div><ul style='columns:2;font-size:13.5px;line-height:1.9;margin:6px 0'>{links}</ul>")
+    body = ("<h1>All experiment tasks</h1>"
+            "<p class='sub'>One page per task: key-frame screenshots with per-frame metrics (N novelty, G gap, P homeostasis, speed) and links to the compact data records. "
+            "The <a href='index.html'>interactive gallery</a> shows everything in one filterable grid; <a href='highlights.html'>highlights</a> curates the most informative frames.</p>"
+            + "".join(cards))
+    (DOCS / "screenshots" / "all-tasks.html").write_text(page("All tasks", "../", body))
+
+PLOTS = [
+    ("analysis_overview.png", "Analysis overview — the main results at a glance."),
+    ("h1_authority_sweep.png", "H1 — authority sweep: novelty vs urge_force / brain_gain (no inverted U found)."),
+    ("h2_triangle.png", "H2 — trade-off triangle: N, G, P across runs (N–G anti-correlation visible)."),
+    ("h3_autonomy.png", "H3 — body autonomy: novelty collapses as the interaction matrix is zeroed (PASS)."),
+    ("h4_drift.png", "H4 — environmental generativity: novelty vs drift strength."),
+    ("h4_drift_late.png", "H4 — late-window readout of drift runs."),
+    ("h4_drift_trajectories.png", "H4 — per-run N(t) trajectories under drift."),
+    ("h6_learning_trajectories.png", "H6 — learning-rate trajectories (frozen vs learned)."),
+    ("l4_ood.png", "L4 — out-of-distribution generalization under physics perturbation (PASS)."),
+    ("methodology_diagnostics.png", "Methodology diagnostics (convergence, seed stability)."),
+]
+
+def build_data_index():
+    tasks = task_dirs()
+    rows = []
+    for t in tasks:
+        fam = family_of(t)
+        has_csv = (DOCS / "data/metrics" / f"{t}.csv").exists()
+        has_npz = (DOCS / "data/tasks" / t / "metrics.npz").exists()
+        has_tel = (DOCS / "data/tasks" / t / "telemetry.csv").exists()
+        has_cfg = (DOCS / "data/tasks" / t / "config.json").exists()
+        has_man = (DOCS / "data/tasks" / t / "manifest.json").exists()
+        has_ss = (DOCS / "assets/screenshots" / t).exists()
+        links = []
+        if has_csv: links.append(f'<a href="metrics/{t}.csv">csv</a>')
+        if has_npz: links.append(f'<a href="tasks/{t}/metrics.npz">npz</a>')
+        if has_tel: links.append(f'<a href="tasks/{t}/telemetry.csv">telemetry</a>')
+        if has_cfg: links.append(f'<a href="tasks/{t}/config.json">config</a>')
+        if has_man: links.append(f'<a href="tasks/{t}/manifest.json">manifest</a>')
+        ss_link = f"<a href='../screenshots/{t}.html'>📷</a>" if has_ss else ""
+        rows.append((fam, t, seed_of(t), ss_link, " · ".join(links) or "—"))
+    # group by family
+    groups = {}
+    for r in rows: groups.setdefault(r[0], []).append(r)
+    fam_order = [f for f in FAMILY_DESC if f in groups]
+    rest = sorted(f for f in groups if f not in fam_order)
+    html_rows = []
+    for fam in fam_order + rest:
+        d = FAMILY_DESC.get(fam, "")
+        html_rows.append(f'<tr><th rowspan="{len(groups[fam])}" style="vertical-align:top"><a href="../screenshots/all-tasks.html">{esc(fam)}</a><div class="sub" style="font-weight:400;font-size:12px">{esc(d)}</div></th>'
+                         + "".join(f'<tr><td><a href="../screenshots/{t}.html">{t}</a></td><td>{s}</td><td>{ss}</td><td style="font-size:12px">{lk}</td></tr>' for (_, t, s, ss, lk) in groups[fam]))
+    plots = "".join(f'<figure style="margin:0 16px 16px 0;width:340px"><img src="plots/{p}" alt="{esc(p)}" loading="lazy"><figcaption style="font-size:12.5px;color:var(--mut)">{esc(c)}</figcaption></figure>' for p, c in PLOTS if (DOCS / "data/plots" / p).exists())
+    n_csv = len(list((DOCS / "data/metrics").glob("*.csv")))
+    n_npz = len(list((DOCS / "data/tasks").glob("*/metrics.npz")))
+    body = f"""
+<h1>Data & metrics</h1>
+<p class="sub">Compact per-task records: <b>metrics CSV</b> (N, G, P, F, speed, momentum at sampling interval 5), <b>npz</b> (same series in numpy form + metadata), <b>telemetry</b> (per-frame raw channel values), <b>config</b> (run parameters) and <b>manifest</b>. {n_csv} CSVs, {n_npz} npz records. <a href="summary.json">summary.json ↓</a> — per-test verdicts for the full dataset.</p>
+<div class="note"><b>Reading the metrics:</b> <b>N</b> = novelty (spatial entropy change of the matter field) · <b>G</b> = intention–execution gap (aggregate drive error between what the brain commands and what the body does) · <b>P</b> = homeostatic efficiency · <b>F</b> = free-energy-like aggregate drive error · <b>speed</b> = mean particle speed. Caveat: all runs are one computation — positive results are necessary evidence for the structural dynamics; nothing here establishes consciousness (theory §17).</div>
+<h2>Analysis plots</h2>
+<div style="display:flex;flex-wrap:wrap">{plots}</div>
+<h2>All tasks</h2>
+<table><tr><th style="width:200px">Task</th><th style="width:60px">Seed</th><th style="width:50px">Shots</th><th>Files</th></tr>{''.join(html_rows)}</table>
+"""
+    (DOCS / "data" / "index.html").write_text(page("Data & metrics", "../", body))
+
+VERDICTS = [
+    ("H3_body_autonomy", True, "Novelty collapses to 0 when the interaction matrix is zeroed — the gap is created by the body's independence."),
+    ("J2_reflexivity_floor", True, "The gap plateaus at ≈0.32–0.35 as brain gain grows 3→10: it does not close."),
+    ("A1_report_not_dynamics", True, "Self-model disruption degrades report–dynamics coupling ~21% while behavior degrades ~17% — the internal state is more robust than the body."),
+    ("L0_linear_probe", True, "h(t) linearly reads out speed (R²=0.989), momentum (R²=0.990), entropy (R²=0.930)."),
+    ("L2_latent_dynamics", True, "spectral_corr = 0.799 — the brain's internal model runs at the body's timescale."),
+    ("L4_ood_generalization", True, "Behavior degrades smoothly with physics perturbation (R²=0.97): learned the law, not the trajectory."),
+    ("H1_inverted_u_authority", False, "Authority sweep is flat (R²=0.003) — saturated regime; the inverted-U is unreachable in this parameter range."),
+    ("H2_tradeoff_triangle", False, "corr(N,G) = −0.719: novelty tracks *success*, not error — the predicted triangle is inverted."),
+    ("H4_environmental_generativity", False, "Static late-N = 1.13 (no decay); drift *reduces* N — intrinsic dynamics already sustain novelty."),
+    ("H5_coupling_plasticity", False, "Graceful: P recovers to ≥90% baseline. Creative: post-damage N is *below* baseline."),
+    ("H6_learning_sustains", False, "Frozen brain (lr=0) ties or beats learned brains on late-run N."),
+    ("J1_free_energy_inverted_u", False, "F barely varies (~74–75); no interior peak — still incomplete (j1 family running)."),
+    ("A2_report_correlates", False, "report–gap correlation ≈ 0 (mean r = −0.034): the report is not a self-model of intention."),
+    ("A3_overreport_quiet", False, "Disruption inflates the report in quiet *and* active domains — no quiet-specific over-reporting."),
+    ("D1_drive_persistence", False, "T_reengage ≈ 14 across ctrl/brief/persist — no monotone rise."),
+    ("D2_flexibility_blockage", False, "R_intact = 0.857 vs R_disrupted = 0.784 — below the 1.1× pass bar."),
+    ("L1_causal_intervention", False, "Kick effect *grows* (decay frac −3.52), not self-corrected."),
+]
+
+def build_analysis_index():
+    cards = [
+        ("📊 Latest results report — 2026-12-01", "2026-12-01-report.html",
+         "Protocol v2, seeds 7–11, 20k/50k-frame runs, 159 ok tasks. Verdicts for all 17 tests + reading of each main result.", "primary"),
+        ("📈 Full data analysis — 2026-11-28", "2026-11-28-full-analysis.html",
+         "74 multi-seed tasks + 27 exploratory runs. The good news, the bad news, and the surprising N–G anti-correlation.", ""),
+        ("🧭 First full run — interpretation & fixes, 2026-11-27", "2026-11-27-first-run.html",
+         "Why most of the first run's FAILs were measurement/timescale issues; the H3 bug fix; the self-modeling tests un-gated.", ""),
+    ]
+    body = ("<h1>Analysis</h1><p class='sub'>The dated analysis trail for this dataset. The <b>Dec 1 report</b> is the current source of truth; earlier documents record how the readings evolved.</p>"
+            + "".join(f'<a class="card" href="{u}"><div class="t">{t}</div><div class="d">{d}</div></a>' for t, u, d, _ in cards))
+    verdict_rows = "".join(
+        f'<tr><td>{esc(name)}</td><td><span class="badge {"pass" if ok else "fail"}">{"PASS" if ok else "FAIL"}</span></td><td style="font-size:13px">{esc(txt)}</td></tr>'
+        for name, ok, txt in VERDICTS)
+    body += ("<h2>Verdicts — 6 PASS / 11 FAIL (Dec 1 summary)</h2>"
+             "<table><tr><th style='width:240px'>Test</th><th style='width:80px'>Result</th><td></th></tr>" + verdict_rows + "</table>"
+             "<p class='sub'><a href='../data/index.html'>🗂️ Data & metrics index</a> · <a href='../screenshots/highlights.html'>✨ Screenshot highlights</a></p>")
+    (DOCS / "analysis" / "index.html").write_text(page("Analysis", "../", body))
+
+def build_design_index():
+    cards = [
+        ("🧪 M-family: metabolic complexity × constraint", "metabolic-complexity.html",
+         "Does morphological constraint select for neural complexity? 'More neurons ≠ bigger brain' under the fixed weight budget."),
+        ("🎭 The 'perfect puppet' body — redesigned experiment", "puppet-experiment.html",
+         "Why force_factor=0 never produced a puppet; zero only the autonomous matter rules, keep the strings, crank authority."),
+        ("📝 Agent prompt: stomachs & plants", "../notes/agent-prompt-stomachs-plants.html",
+         "Working agent prompt for the extension experiments."),
+    ]
+    body = ("<h1>Experiment design</h1><p class='sub'>The design documents behind the dataset — hypotheses, factorial structure, and the exact code-level mechanism each test isolates.</p>"
+            + "".join(f'<a class="card" href="{u}"><div class="t">{t}</div><div class="d">{d}</div></a>' for t, u, d in cards)
+            + "<h2>Smoke tests (puppet experiment)</h2>"
+              "<p class='sub'>Short 2500-frame validation runs comparing the three body regimes side by side (frame 0 vs frame 2499):</p>" + ""
+            + "".join(
+                f'<div class="card"><div class="t">{esc(name)}</div><div style="display:flex;gap:8px;margin:8px 0">'
+                f'<img src="../assets/screenshots/puppet_smoke_{name}/frame_000000.png" alt="start" style="width:120px;border-radius:6px">'
+                f'<img src="../assets/screenshots/puppet_smoke_{name}/frame_002499.png" alt="end" style="width:120px;border-radius:6px"></div>'
+                f'<div class="d">{esc(desc)}</div></div>' for name, desc in PUPPET_SMOKE_DESC.items())
+            + "<p><a href='../index.html'>← Home</a> · <a href='../analysis/index.html'>Analysis →</a></p>")
+    (DOCS / "design" / "index.html").write_text(page("Experiment design", "../", body))
+
+SMOKE_LINKS = {name: f'../assets/screenshots/puppet_smoke_{name}/frame_002499.png' for name in PUPPET_SMOKE_DESC}
+
+def build_landing():
+    tasks = task_dirs()
+    fams = {}
+    for t in tasks:
+        fams[family_of(t)] = fams.get(family_of(t), 0) + 1
+    fam_rows = "".join(
+        f'<tr><td><a href="screenshots/all-tasks.html">{esc(f)}</a></td><td>{n}</td><td style="font-size:12.5px">{esc(d)}</td></tr>'
+        for f, n in sorted(fams.items(), key=lambda kv: -kv[1]) if (d := FAMILY_DESC.get(f, "")))
+    body = f"""
+<h1>particle-brain — Somatic Coupling Experiments</h1>
+<p class="sub">A particle-life world with <b>12 emergent brains</b>: free-drifting neurons clump into ring-shaped brains over ~2,000 frames and ride on top of a 20,000-particle body. The experiment set tests the <b>somatic-coupling theory</b> — does the brain's internal state *track* its body, what is that tracking made of, and what happens when you damage it? Every run renders key-frame screenshots; every task keeps a compact metric record (N, G, P, F, speed).</p>
+
+<div class="note"><b>Single-substrate caveat</b> (theory §13/§17): all runs are one computation. Positive results are *necessary* evidence for the structural dynamics — <b>no result here establishes consciousness.</b></div>
+
+<h2>Start here</h2>
+<div class="cards">
+<a class="card" href="analysis/2026-12-01-report.html"><div class="t">📊 Latest results report (Dec 1)</div><div class="d">159 ok tasks, seeds 7–11. Verdicts for all 17 tests and the reading of each main result.</div></a>
+<a class="card" href="screenshots/index.html"><div class="t">🔦 Screenshot gallery</div><div class="d">All key-frame renders in one filterable grid, each with its per-frame metrics. Click to zoom.</div></a>
+<a class="card" href="screenshots/highlights.html"><div class="t">✨ Highlights</div><div class="d">The frames that best make the results visible — brain emergence, controller removed, disruption comparisons.</div></a>
+<a class="card" href="design/index.html"><div class="t">🧪 Design documents</div><div class="d">M-family metabolic complexity and the 'perfect puppet' redesign — hypotheses and mechanisms.</div></a>
+<a class="card" href="analysis/index.html"><div class="t">📈 Analysis timeline</div><div class="d">Nov 27 → Nov 28 → Dec 1: how the readings evolved, with the current verdict table.</div></a>
+<a class="card" href="data/index.html"><div class="t">🗂️ Data & metrics</div><div class="d">Per-task CSV/npz/telemetry/config downloads, analysis plots, and summary.json.</div></a>
+</div>
+
+<h2>Headline results (Dec 1)</h2>
+<div class="cards">
+<div class="card"><div class="t"><span class="badge pass">PASS ×6</span> structural & diagnostic tests</div><div class="d">H3 body autonomy · J2 reflexivity floor · A1 report/dynamics dissociation · L0 linear probe (speed R²=0.989) · L2 latent dynamics (spectral corr 0.799) · L4 OOD generalization.</div></div>
+<div class="card"><div class="t"><span class="badge fail">FAIL ×11</span> generative & self-model tests</div><div class="d">No authority inverted-U (H1), no trade-off triangle (H2), no learning-sustains growth (H6), no free-energy minimum (J1), and all five self-model-amplification tests (D1, D2, A2, A3, L1).</div></div>
+<div class="card"><div class="t">🔁 The N–G anti-correlation</div><div class="d">corr(N, G) = <b>−0.719</b> multi-seed: novelty tracks <i>success</i>, not error. The system explores when it's doing well — the dataset's most reproducible structural fact and the strongest candidate for revising the theory.</div></div>
+</div>
+
+<h2>The dataset</h2>
+<p class="sub">Protocol v2: seeds <b>7–11</b>; standard runs 20,000 frames; long runs 50,000 frames (a1/d1/d2); sampling interval 5. {len(tasks)} tasks with configs in this archive.</p>
+<table><tr><th style="width:180px">Family</th><th style="width:70px">Runs</th><td>What it tests</td></tr>{fam_rows}</table>
+
+<h2>How to read the images</h2>
+<p class="sub">Each screenshot is a 900 px render of the full 1000×1000 world at one frame. <b>Matter particles</b> (~20k, 7 colors) make up the body; over time they organize into dense halos and filaments around the brains — that organization is what novelty N measures. <b>Brains</b> are the ring-shaped objects: pink/red urge core, orange motor-neuron ring, purple/green sense halos. Frame-0 images show diffuse matter; later frames show distinct brain objects. Metrics per frame: <b>N</b> novelty · <b>G</b> intention–execution gap · <b>P</b> homeostasis · <b>speed</b>.</p>
+<p><a href="screenshots/index.html">→ open the gallery</a> · <a href="data/index.html">→ all the data</a> · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">→ source repo</a></p>
+"""
+    (DOCS / "index.html").write_text(page("Somatic Coupling Experiments", "", body))
+
+# ---------------------------------------------------------------- workflow + readme
+
+WORKFLOW = """# Deploys the static site in ./docs/ to GitHub Pages (no build step).
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore: ['**', '!docs/**']   # redeploy only when the site itself changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+"""
+
+def build_workflow():
+    # Shared stylesheet for the generated pages.
+    (DOCS / "style.css").write_text(CSS)
+    # GitHub Actions workflow lives at the REPO ROOT (not inside docs/).
+    wf_dir = ROOT / ".github" / "workflows"
+    wf_dir.mkdir(parents=True, exist_ok=True)
+    (wf_dir / "pages-build-deployment.yml").write_text(WORKFLOW)
+
+# ---------------------------------------------------------------- main
+
+def main():
+    wipe()
+    n_png = copy_assets()
+    print(f"assets copied: {n_png} screenshots")
+    build_doc_pages()
+    print("markdown pages rendered")
+    adapt_gallery(RESULTS / "screenshots.html", DOCS / "screenshots/index.html", "gallery")
+    adapt_gallery(RESULTS / "screenshots_highlights.html", DOCS / "screenshots/highlights.html", "highlights")
+    print("galleries adapted")
+    # per-task pages (tasks that have screenshots on disk)
+    for taskdir in sorted((DOCS / "assets/screenshots").iterdir()):
+        if taskdir.name.startswith("puppet_smoke_"): continue
+        frames = sorted(int(p.stem.split("_")[1]) for p in taskdir.glob("frame_*.png"))
+        desc = FAMILY_DESC.get(family_of(taskdir.name), "")
+        build_task_page(taskdir.name, desc, frames)
+    print(f"per-task pages: {len(list((DOCS/'screenshots').glob('*.html'))) - 3}")
+    build_all_tasks()
+    build_data_index()
+    build_analysis_index()
+    build_design_index()
+    build_landing()
+    build_workflow()
+    print("index pages + workflow written")
+    # verify: every local png reference (attr or quoted token) and src/href resolves
+    missing = []
+    for f in DOCS.rglob("*.html"):
+        h = re.sub(r'alt="[^"]*"', '', f.read_text())  # drop alt text (filenames, not refs)
+        refs = set(re.findall(r'(?:src|href)=["\']([^"\']+)["\']', h))
+        refs |= set(re.findall(r'["\']([^"\']*\.png)["\']', h))
+        for m in refs:
+            if m.startswith(("http", "#", "mailto:", "data:")) or m == "": continue
+            if not (f.parent / m).resolve().exists():
+                missing.append((str(f.relative_to(DOCS)), m))
+    if missing:
+        for mm in missing[:40]: print("MISSING:", *mm)
+        print(f"{len(missing)} broken refs")
+    else:
+        print("all local refs resolve ✔")
+    total = sum(f.stat().st_size for f in DOCS.rglob("*") if f.is_file())
+    print(f"docs size: {total/1e6:.0f} MB, files: {len(list(DOCS.rglob('*')))}")
+
+if __name__ == "__main__":
+    main()
