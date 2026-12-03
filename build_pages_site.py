@@ -87,6 +87,7 @@ def fmt(v, nd=3):
 def nav(base: str) -> str:
     items = [
         ("🏠 Home", base + "index.html"),
+        ("📚 Theory", base + "theory/index.html"),
         ("📊 Dec 1 report", base + "analysis/2026-12-01-report.html"),
         ("📈 Analysis", base + "analysis/index.html"),
         ("🧪 Design", base + "design/index.html"),
@@ -145,6 +146,19 @@ footer{padding:26px 28px;color:var(--mut);font-size:12.5px;border-top:1px solid 
 .lightbox img{max-width:92vw;max-height:92vh;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
 .lb-cap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#cfe0ff;font-size:14px;text-align:center;max-width:80vw}
 .lb-x{position:absolute;top:16px;right:24px;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+.doc-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start;margin-top:8px}
+.toc{position:sticky;top:64px;max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:13px}
+.toc-title{font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-size:11.5px;margin-bottom:8px}
+.toc ol,.toc ul{margin:0;padding-left:18px}
+.toc li{margin:3px 0;line-height:1.35}
+.toc a{color:var(--fg);text-decoration:none;display:block;border-radius:4px;padding:1px 4px}
+.toc a:hover{background:#0e131d;color:var(--acc)}
+.toc .toc-l3{padding-left:16px;color:var(--mut);font-size:12.5px}
+.doc-body h2,.doc-body h3{scroll-margin-top:70px}
+.figure{margin:22px 0;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.figure img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px}
+.figure figcaption{color:var(--mut);font-size:13px;margin-top:10px}
+@media(max-width:900px){.doc-layout{grid-template-columns:1fr}.toc{position:static;max-height:none}}
 """
 
 LIGHTBOX_JS = """
@@ -182,7 +196,7 @@ def wipe():
         shutil.rmtree(DOCS)
     for d in [DOCS / "assets/screenshots", DOCS / "data/tasks", DOCS / "data/metrics",
               DOCS / "data/plots", DOCS / "design", DOCS / "analysis", DOCS / "notes",
-              DOCS / "screenshots", DOCS / "src"]:
+              DOCS / "screenshots", DOCS / "src", DOCS / "theory"]:
         d.mkdir(parents=True)
 
 def copy_assets():
@@ -218,11 +232,17 @@ def copy_assets():
         dest.mkdir(parents=True, exist_ok=True)
         for f in has:
             shutil.copy2(f, dest / f.name)
+    # static assets (diagrams etc.) shipped with the site
+    for a in sorted((ROOT / "assets").glob("*")):
+        if a.is_file():
+            shutil.copy2(a, DOCS / "assets" / a.name)
     # original markdown (download)
     src_files = [ROOT / n for n in ["METABOLIC_COMPLEXITY_EXPERIMENT.md", "PUPPET_EXPERIMENT_DESIGN.md",
                                     "ANALYSIS_2026-11-28.md", "RESULTS_2026-11-27_interpretation.md",
-                                    "AGENT_PROMPT_stomachs_plants.md"]]
+                                    "AGENT_PROMPT_stomachs_plants.md",
+                                    "stomachs-and-plants.md", "SOMATIC_COUPLING_EXPERIMENT_DESIGN.md"]]
     src_files += [RESULTS / n for n in ["REPORT_2026-12-01.md", "summary.md", "SCREENSHOTS.md", "SCREENSHOTS_HIGHLIGHTS.md"]]
+    src_files += sorted((ROOT / "theory").glob("*.md"))
     for f in src_files:
         if f.exists():
             shutil.copy2(f, DOCS / "src" / f.name)
@@ -274,6 +294,48 @@ def render_md(src: Path, title: str, intro: str) -> str:
     head += f'<h1>{esc(title)}</h1><p class="sub">{intro}</p>'
     return page(title, "../", head + body)
 
+# ---- TOC-aware rendering for long theory papers
+
+def _slugify(text: str) -> str:
+    s = re.sub(r"<[^>]+>", "", text)
+    s = re.sub(r"[\u2018\u2019\u201c\u201d]", "", s)
+    s = re.sub(r"[^\w\s-]", "", s).strip().lower()
+    return re.sub(r"\s+", "-", s) or "section"
+
+def _inject_header_ids(html: str):
+    """Assign ids to h2/h3; return (html, [(level:int, text:str, id:str), ...])."""
+    seen = {}
+    items = []
+
+    def repl(m):
+        tag, inner = m.group(1), m.group(2)
+        base = _slugify(inner)
+        n = seen.get(base, 0); seen[base] = n + 1
+        hid = base if n == 0 else f"{base}-{n}"
+        items.append((int(tag[1]), inner.strip(), hid))
+        return f'<{tag} id="{hid}">{inner}</{tag}>'
+
+    html2 = re.sub(r"<(h[23])>(.*?)</\1>", repl, html)
+    return html2, items
+
+def _toc_html(items) -> str:
+    if not items:
+        return ""
+    rows = "".join(
+        f'<li class="toc-l{lvl}"><a href="#{hid}">{esc(inner)}</a></li>' for lvl, inner, hid in items)
+    return f'<nav class="toc"><div class="toc-title">On this page</div><ol>{rows}</ol></nav>'
+
+def render_paper(src: Path, title: str, intro: str) -> str:
+    """Render a long markdown document with a sticky 'On this page' table of contents."""
+    raw = src.read_text()
+    body = md_lib.markdown(relink(raw), extensions=["tables", "fenced_code"])
+    body, items = _inject_header_ids(body)
+    toc = _toc_html(items)
+    head = (f'<div class="crumb"><a href="../index.html">Home</a> / '
+            f'<a href="index.html">Theory</a> / {esc(title)}</div>'
+            f'<h1>{esc(title)}</h1><p class="sub">{intro}</p>')
+    return page(title, "../", f"{head}<div class=\"doc-layout\"><aside>{toc}</aside><div class=\"doc-body\">{body}</div></div>")
+
 # ---------------------------------------------------------------- markdown pages
 
 def build_doc_pages():
@@ -295,6 +357,62 @@ def build_doc_pages():
     (DOCS / "notes" / "agent-prompt-stomachs-plants.html").write_text(render_md(
         ROOT / "AGENT_PROMPT_stomachs_plants.md", "Agent prompt: stomachs & plants",
         "Working agent prompt for the stomach/plant extension experiments."))
+    (DOCS / "design" / "stomachs-and-plants.html").write_text(render_md(
+        ROOT / "stomachs-and-plants.md", "Stomachs & plants — design spec",
+        "The implementer-facing design spec for the stomach/plant metabolic cycle (consumers + producers) that powers the M-family experiment."))
+
+def build_theory_pages():
+    # canonical paper (v2) — the primary Theory page
+    (DOCS / "theory" / "somatic-coupling-final-v2.html").write_text(render_paper(
+        ROOT / "theory/somatic-coupling-final-v2.md",
+        "Somatic Coupling & the Origin of Drives — working paper v2",
+        "The current theory: drives (urges, motivations) are evolutionary solutions to physical control gaps, and a self-model generates stronger, more persistent drives. Part I is the testable structural core; Part IV is the experimental design this repo runs."))
+    # version history
+    (DOCS / "theory" / "somatic-coupling-final.html").write_text(render_paper(
+        ROOT / "theory/somatic-coupling-final.md",
+        "Somatic Coupling & the Attention Schema — polished paper v1",
+        "Earlier polished version integrating attention-schema theory (Graziano) and Schurger's formalization; reframes the hard problem as 'this is why we believe we are conscious.'"))
+    (DOCS / "theory" / "somatic-coupling-base.html").write_text(render_paper(
+        ROOT / "theory/somatic-coupling.md",
+        "Somatic Coupling as Lived Constraint — base paper v3",
+        "The structural core: consciousness grows in the control gap between decision and execution, under specific structural conditions."))
+    # experiment design protocol (Part IV made concrete) + thought experiment
+    (DOCS / "theory" / "experiment-design.html").write_text(render_paper(
+        ROOT / "SOMATIC_COUPLING_EXPERIMENT_DESIGN.md",
+        "Experiment design & protocol",
+        "The master protocol: what to measure, what to sweep, and what would count as disconfirmation — the concrete bridge from theory (Part IV) to the runs in this repo."))
+    (DOCS / "theory" / "thought-experiment-latent-space.html").write_text(render_paper(
+        ROOT / "theory/thought-experiment-stabilization-latent-space.md",
+        "Thought experiment: stabilization & latent-space physics",
+        "A worked thought experiment on how long a run must be and what the brain's latent space encodes — the conceptual basis for the latent-space battery."))
+
+    # ---- Theory index
+    cards = [
+        ("📄 Somatic Coupling & the Origin of Drives (v2)", "somatic-coupling-final-v2.html",
+         "The current, canonical paper. Testable structural core (Part I) + physics bridge + hard-problem reframing + experimental design."),
+        ("🧬 Attention Schema version (v1)", "somatic-coupling-final.html",
+         "Polished paper integrating attention-schema theory; 'why we believe we are conscious.'"),
+        ("📐 Base structural core (v3)", "somatic-coupling-base.html",
+         "The original five-part working paper — consciousness grows in the control gap."),
+        ("🧪 Experiment design & protocol", "experiment-design.html",
+         "Part IV made concrete: hypotheses, sweeps, disconfirmation conditions, and the CLI mapping."),
+        ("💭 Thought experiment: latent space", "thought-experiment-latent-space.html",
+         "Stabilization timescales and what the latent codes encode — basis for the latent-space tests."),
+    ]
+    fig = ('<div class="figure"><img src="../assets/brain-network.svg" alt="Brain network diagram" '
+           'style="max-width:520px;background:#fff;border-radius:8px;padding:12px">'
+          '<figcaption>Brain network structure — the neuron-clumped brains that emerge on top of the particle body.</figcaption></div>')
+    dl = ('<h2>Download sources</h2><p class="sub">Raw markdown, as authored:</p>'
+          + "".join(f'<a class="card" href="../src/{n}"><div class="t">{n}</div><div class="d">download .md</div></a>'
+                    for n in ["somatic-coupling-final-v2.md", "somatic-coupling-final.md", "somatic-coupling.md",
+                              "PROMPT-polished-paper.md", "thought-experiment-stabilization-latent-space.md"]))
+    body = (f'<h1>Theory</h1>'
+            f'<p class="sub">The intellectual core behind every experiment in this repo. The short version: a system that models itself as a persistent embodied entity generates <b>stronger, more flexible, more persistent drives</b> than one with equivalent feedback loops but no self-model — because drives are evolutionary solutions to the <b>physical control gap</b> between what a system intends and what its body can actually do. The experiments here test exactly that: does disrupting the brain\'s recurrent self-model reduce drive persistence and novelty, without eliminating basic homeostasis?</p>'
+            + fig
+            + '<div class="cards">' + "".join(f'<a class="card" href="{u}"><div class="t">{t}</div><div class="d">{d}</div></a>' for t, u, d in cards) + '</div>'
+            + dl
+            + "<p style='margin-top:26px'><a href='../index.html'>← Home</a> · <a href='../analysis/2026-12-01-report.html'>📊 Dec 1 results report →</a></p>")
+    (DOCS / "theory" / "index.html").write_text(page("Theory", "../", body))
 
 # ---------------------------------------------------------------- galleries (adapt existing HTML)
 
@@ -510,6 +628,10 @@ def build_design_index():
          "Does morphological constraint select for neural complexity? 'More neurons ≠ bigger brain' under the fixed weight budget."),
         ("🎭 The 'perfect puppet' body — redesigned experiment", "puppet-experiment.html",
          "Why force_factor=0 never produced a puppet; zero only the autonomous matter rules, keep the strings, crank authority."),
+        ("🍽️ Stomachs & plants — design spec", "stomachs-and-plants.html",
+         "Forces, ranges, state coding, and brain-mechanics changes for the metabolic cycle that powers M-family."),
+        ("🧪 Somatic-coupling experiment protocol", "../theory/experiment-design.html",
+         "The master protocol: what to measure, what to sweep, disconfirmation conditions (Part IV of the theory)."),
         ("📝 Agent prompt: stomachs & plants", "../notes/agent-prompt-stomachs-plants.html",
          "Working agent prompt for the extension experiments."),
     ]
@@ -543,6 +665,7 @@ def build_landing():
 
 <h2>Start here</h2>
 <div class="cards">
+<a class="card" href="theory/index.html"><div class="t">📚 Theory</div><div class="d">The intellectual core: drives as solutions to the control gap, the self-model claim, and the experimental design. Full papers + protocol.</div></a>
 <a class="card" href="analysis/2026-12-01-report.html"><div class="t">📊 Latest results report (Dec 1)</div><div class="d">159 ok tasks, seeds 7–11. Verdicts for all 17 tests and the reading of each main result.</div></a>
 <a class="card" href="screenshots/index.html"><div class="t">🔦 Screenshot gallery</div><div class="d">All key-frame renders in one filterable grid, each with its per-frame metrics. Click to zoom.</div></a>
 <a class="card" href="screenshots/highlights.html"><div class="t">✨ Highlights</div><div class="d">The frames that best make the results visible — brain emergence, controller removed, disruption comparisons.</div></a>
@@ -626,7 +749,8 @@ def main():
     n_png = copy_assets()
     print(f"assets copied: {n_png} screenshots")
     build_doc_pages()
-    print("markdown pages rendered")
+    build_theory_pages()
+    print("markdown + theory pages rendered")
     adapt_gallery(RESULTS / "screenshots.html", DOCS / "screenshots/index.html", "gallery")
     adapt_gallery(RESULTS / "screenshots_highlights.html", DOCS / "screenshots/highlights.html", "highlights")
     print("galleries adapted")

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theory — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../theory/index.html">📚 Theory</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><h1>Theory</h1><p class="sub">The intellectual core behind every experiment in this repo. The short version: a system that models itself as a persistent embodied entity generates <b>stronger, more flexible, more persistent drives</b> than one with equivalent feedback loops but no self-model — because drives are evolutionary solutions to the <b>physical control gap</b> between what a system intends and what its body can actually do. The experiments here test exactly that: does disrupting the brain's recurrent self-model reduce drive persistence and novelty, without eliminating basic homeostasis?</p><div class="figure"><img src="../assets/brain-network.svg" alt="Brain network diagram" style="max-width:520px;background:#fff;border-radius:8px;padding:12px"><figcaption>Brain network structure — the neuron-clumped brains that emerge on top of the particle body.</figcaption></div><div class="cards"><a class="card" href="somatic-coupling-final-v2.html"><div class="t">📄 Somatic Coupling & the Origin of Drives (v2)</div><div class="d">The current, canonical paper. Testable structural core (Part I) + physics bridge + hard-problem reframing + experimental design.</div></a><a class="card" href="somatic-coupling-final.html"><div class="t">🧬 Attention Schema version (v1)</div><div class="d">Polished paper integrating attention-schema theory; 'why we believe we are conscious.'</div></a><a class="card" href="somatic-coupling-base.html"><div class="t">📐 Base structural core (v3)</div><div class="d">The original five-part working paper — consciousness grows in the control gap.</div></a><a class="card" href="experiment-design.html"><div class="t">🧪 Experiment design & protocol</div><div class="d">Part IV made concrete: hypotheses, sweeps, disconfirmation conditions, and the CLI mapping.</div></a><a class="card" href="thought-experiment-latent-space.html"><div class="t">💭 Thought experiment: latent space</div><div class="d">Stabilization timescales and what the latent codes encode — basis for the latent-space tests.</div></a></div><h2>Download sources</h2><p class="sub">Raw markdown, as authored:</p><a class="card" href="../src/somatic-coupling-final-v2.md"><div class="t">somatic-coupling-final-v2.md</div><div class="d">download .md</div></a><a class="card" href="../src/somatic-coupling-final.md"><div class="t">somatic-coupling-final.md</div><div class="d">download .md</div></a><a class="card" href="../src/somatic-coupling.md"><div class="t">somatic-coupling.md</div><div class="d">download .md</div></a><a class="card" href="../src/PROMPT-polished-paper.md"><div class="t">PROMPT-polished-paper.md</div><div class="d">download .md</div></a><a class="card" href="../src/thought-experiment-stabilization-latent-space.md"><div class="t">thought-experiment-stabilization-latent-space.md</div><div class="d">download .md</div></a><p style='margin-top:26px'><a href='../index.html'>← Home</a> · <a href='../analysis/2026-12-01-report.html'>📊 Dec 1 results report →</a></p></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment design &amp; protocol — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../theory/index.html">📚 Theory</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / <a href="index.html">Theory</a> / Experiment design &amp; protocol</div><h1>Experiment design &amp; protocol</h1><p class="sub">The master protocol: what to measure, what to sweep, and what would count as disconfirmation — the concrete bridge from theory (Part IV) to the runs in this repo.</p><div class="doc-layout"><aside><nav class="toc"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#0-what-the-cli-gives-us-source-of-truth">0. What the CLI gives us (source of truth)</a></li><li class="toc-l2"><a href="#1-measurable-quantities-all-computed-post-hoc-in-python-from-pbz">1. Measurable quantities (all computed post-hoc in Python from &lt;code&gt;.pbz&lt;/code&gt;)</a></li><li class="toc-l2"><a href="#2-hypothesis-to-experiment-map">2. Hypothesis to experiment map</a></li><li class="toc-l3"><a href="#structural-core-h1-h6-all-run">Structural core (H1-H6) — all RUN</a></li><li class="toc-l3"><a href="#bridge-tests-j1-j2-run">Bridge tests (J1-J2) — RUN</a></li><li class="toc-l3"><a href="#self-modeling-d1-d2-gated-on-c7c8c9">Self-modeling (D1-D2) — GATED on C7/C8/C9</a></li><li class="toc-l3"><a href="#ast-report-tests-a1-a3-mixed">AST / report tests (A1-A3) — mixed</a></li><li class="toc-l3"><a href="#thought-experiment-latent-battery-mixed">Thought-experiment latent battery — mixed</a></li><li class="toc-l2"><a href="#3-what-is-actually-runnable-in-one-bounded-pass-default-scope">3. What is actually runnable in one bounded pass (default scope)</a></li><li class="toc-l2"><a href="#4-budget-amp-resource-plan-target-hours-hard-cap-under-1-week">4. Budget &amp;amp; resource plan (target: hours, hard cap under 1 week)</a></li><li class="toc-l2"><a href="#5-documented-gaps-amp-caveats-honest-list">5. Documented gaps &amp;amp; caveats (honest list)</a></li><li class="toc-l2"><a href="#6-how-to-run">6. How to run</a></li></ol></nav></aside><div class="doc-body"><h1>Somatic Coupling — Experiment Design &amp; Protocol</h1>
+<p><strong>Goal:</strong> run a bounded, rerunnable set of experiments on the headless <code>particle-brain</code> CLI to test the
+falsifiable claims in <code>docs/theory/somatic-coupling-final-v2.md</code> (Part IV) <strong>and</strong> the latent-space
+battery in <code>docs/thought-experiment-stabilization-latent-space.md</code>.</p>
+<p>This document is the <em>design</em>. The executable is <code>SandboxScience/experiments/run_experiments.py</code>.
+Everything here is written to match the CLI as documented in <code>particle-brain/README.md</code> (the "final
+version" of the tool). Where a theory claim cannot be produced by that CLI, it is marked <strong>GATED</strong> and
+the gap is stated explicitly.</p>
+<hr />
+<h2 id="0-what-the-cli-gives-us-source-of-truth">0. What the CLI gives us (source of truth)</h2>
+<p>A run = <code>Config</code> + <code>seed</code> → bit-identical outputs in <code>&lt;out&gt;/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manifest.json</code></td>
+<td>full config + seed + git hash + version</td>
+<td>idempotency check, provenance</td>
+</tr>
+<tr>
+<td><code>state_XXXXXX.pbz</code></td>
+<td>one gzipped frame every <code>sampling_interval</code> frames</td>
+<td><strong>all</strong> per-frame metrics (positions, velocities, latent codes, drive error)</td>
+</tr>
+<tr>
+<td><code>telemetry.csv</code></td>
+<td><code>frame, matter_count, alive_brains, mean_speed, entropy, total_drive, clone_pool_left</code></td>
+<td>cheap novelty/entropy signal, sanity checks</td>
+</tr>
+</tbody>
+</table>
+<p><code>.pbz</code> <strong>full</strong> mode, per frame (little-endian):</p>
+<pre><code>u32 magic &quot;PBZ1&quot; ; u32 frame ; u32 num_particles(=total slots)
+f32[11] * num_particles   # x,y,vx,vy,type,control,signal,goalB,driveTarget,driveScale,driveGain
+u32 num_brain_slots ; f32 genome[num_brain_slots*1056]
+u32 owners_len ; u32 owners[owners_len]
+f32 brain_metrics[num_brain_slots*8] ; f32 neuron_mods[num_motor] ; f32 health[num_motor]
+</code></pre>
+<p><strong>Key latent-space fact:</strong> <code>neuron_mods</code> (length = <code>num_neurons</code>, the motor count) is written every
+sampled frame. This <em>is</em> B[]'s latent code <code>h(t)</code> — the object the thought experiment's battery probes.
+<code>brain_metrics</code> + <code>genome</code> setpoints/scales give the per-need drive error, hence the free-energy proxy
+<code>F(t)</code>. <code>health[num_motor] &lt; 0.5</code> marks a damaged (non-actuating) motor each frame, so damage windows are
+detectable <strong>post-hoc</strong> without any extra logging.</p>
+<p>Type bands: <code>[0,num_types)</code> matter · <code>[num_types, +num_brains+pool)</code> brain slots · then motor neurons ·
+then sense neurons · last = dormant sentinel. So matter vs. brains vs. motors are separable by the <code>type</code>
+field inside the <code>f32[11]</code> block.</p>
+<hr />
+<h2 id="1-measurable-quantities-all-computed-post-hoc-in-python-from-pbz">1. Measurable quantities (all computed post-hoc in Python from <code>.pbz</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name</th>
+<th>Definition (operational)</th>
+<th>Feeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>N(t)</code></td>
+<td>novelty rate</td>
+<td>abs of H(t) minus H(t-w), where H = per-color joint Shannon entropy of a GxG matter grid (or the tool's own telemetry.entropy delta)</td>
+<td>H1,H2,H3,H4,H5,H6,J1</td>
+</tr>
+<tr>
+<td><code>P(t)</code></td>
+<td>homeostatic efficiency</td>
+<td>fraction of (brain,need) with abs((metric-setpoint)/scale) &lt; tau_P (tau_P=0.5)</td>
+<td>H2, D1</td>
+</tr>
+<tr>
+<td><code>G(t)</code></td>
+<td>intention-execution gap</td>
+<td>per alive brain: 1 - abs(cos(u_hat, v_hat)) where u_hat = unit vector from brain to its target-color centroid, v_hat = mean velocity of that color's matter within urge_radius; averaged over brains</td>
+<td>H2,J2,A2</td>
+</tr>
+<tr>
+<td><code>F(t)</code></td>
+<td>free-energy proxy</td>
+<td>sum over b,k of ((setpoint_bk - metric_bk)/scale_bk)^2 (clamped error, squared)</td>
+<td>J1</td>
+</tr>
+<tr>
+<td><code>h(t)</code></td>
+<td>latent code</td>
+<td>neuron_mods vector per frame (concatenated over brains)</td>
+<td>A2, thought L0/L2</td>
+</tr>
+<tr>
+<td><code>T_reengage</code></td>
+<td>re-engagement time</td>
+<td>frames after a perturbation until P(t) returns to &gt;=90% of pre-event baseline</td>
+<td>D1 (gated comparison)</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>repertoire diversity</td>
+<td>number of stable k-means clusters on matter velocity vectors in a post-perturbation window</td>
+<td>D2 (gated comparison)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gap operationalization note (G):</strong> the theory's C2 defines G via "sign of drive x direction to target
+centroid" vs. actual regional matter velocity. We use target-color-centroid alignment, which is the same
+object computed from saved positions/velocities. It is a faithful proxy but not a byte-for-byte
+reimplementation of a GPU pass — flagged as an approximation.</p>
+<hr />
+<h2 id="2-hypothesis-to-experiment-map">2. Hypothesis to experiment map</h2>
+<p>Legend: RUN = runnable with the documented CLI · GATED = needs a code change the CLI does not expose.</p>
+<h3 id="structural-core-h1-h6-all-run">Structural core (H1-H6) — all RUN</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Manipulation (config knobs)</th>
+<th>Readout</th>
+<th>Prediction / disconfirmation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E1/H1</strong></td>
+<td>inverted-U novelty vs authority</td>
+<td>urge_force x brain_gain grid; all else fixed</td>
+<td>mean N in steady state vs authority a=urge_force*brain_gain</td>
+<td>peak at intermediate a, collapse at both ends. Fail if monotonic or flat</td>
+</tr>
+<tr>
+<td><strong>E2/H2</strong></td>
+<td>trade-off <em>triangle</em></td>
+<td>reuse E1 runs</td>
+<td>corr(N,G), corr(P,G), and partial corr of N given (G,P)</td>
+<td>N up with G, P down with G, and N not fully explained by G alone (P does independent work). Fail if N perpendicular to P given G</td>
+</tr>
+<tr>
+<td><strong>E3/H3</strong></td>
+<td>body autonomy is constitutive</td>
+<td>force_factor in {full, 0.2x, 0} at fixed authority</td>
+<td>mean N vs matrix strength</td>
+<td>N collapses as forces go to 0. Fail if N survives (gap is controller-side)</td>
+</tr>
+<tr>
+<td><strong>E4/H4</strong></td>
+<td>environmental generativity</td>
+<td>drift_enabled x drift_strength in {0,0.02,0.05,0.1}</td>
+<td>N(t) trajectory: static decays vs drift sustained</td>
+<td>static decays to ~0; drift sustains, scaling with sigma until incoherence. Fail if flat across sigma</td>
+</tr>
+<tr>
+<td><strong>E5/H5</strong></td>
+<td>coupling plasticity</td>
+<td>damage_enabled, neuron_damage_probability in {0,0.001,0.005}, duration=200</td>
+<td>N(t),P(t) around damage windows (from health)</td>
+<td>graceful dip+recover AND post-damage N bump above baseline. Fail if monotonic decline or crash</td>
+</tr>
+<tr>
+<td><strong>E6/H6</strong></td>
+<td>learning sustains growth</td>
+<td>brain_learn_rate in {0, 0.001, 0.01}, long runs</td>
+<td>late-window mean N vs early</td>
+<td>learning keeps N up longer than frozen. Fail if no difference</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bridge-tests-j1-j2-run">Bridge tests (J1-J2) — RUN</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Manipulation</th>
+<th>Readout</th>
+<th>Prediction / disconfirmation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>J1</strong></td>
+<td>free-energy inverted-U</td>
+<td>reuse E1 + a dedicated authority spread</td>
+<td>N binned by F(t) level</td>
+<td>N peaks at intermediate F, low near F to 0 and F to max. Fail if monotonic in F or perpendicular to F while proportional to authority</td>
+</tr>
+<tr>
+<td><strong>J2</strong></td>
+<td>reflexivity floor</td>
+<td>brain_gain in {3,5,10}, urge_force=max, long runs</td>
+<td>asymptote of G(t)</td>
+<td>G plateaus at G*&gt;0, not to 0. Fail if G to 0 (downgrade section 6.6 to engineering limit). Fit a noise-only null floor and compare</td>
+</tr>
+</tbody>
+</table>
+<h3 id="self-modeling-d1-d2-gated-on-c7c8c9">Self-modeling (D1-D2) — GATED on C7/C8/C9</h3>
+<p>The theory's "self-model analog" is the recurrent net; disrupting it requires <strong>C7</strong> (zero the RNN hidden
+state for M frames at probability p_rnn), which the documented CLI does <strong>not</strong> expose as a config knob.
+Therefore:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Why gated</th>
+<th>Runnable-now part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D1</strong></td>
+<td>self-model amplifies drive <em>persistence</em></td>
+<td>needs RNN-intact vs RNN-disrupted T_reengage comparison (C7+C8)</td>
+<td>T_reengage is computed for damage/drift runs; the <em>disruption comparison</em> waits on C7</td>
+</tr>
+<tr>
+<td><strong>D2</strong></td>
+<td>self-model amplifies <em>flexibility under blockage</em></td>
+<td>needs a blockage event (C9: zero top-3 active motors 50 frames) + repertoire R</td>
+<td>R (repertoire diversity) is computed over time; the post-blockage comparison waits on C9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ast-report-tests-a1-a3-mixed">AST / report tests (A1-A3) — mixed</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Status</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A2</strong></td>
+<td>report correlates with dynamics more than null</td>
+<td>RUN</td>
+<td>Pearson(h(t), G(t)) vs 10k temporal-shuffle null. Fully computable from existing data</td>
+</tr>
+<tr>
+<td><strong>A1</strong></td>
+<td>disruption changes report not dynamics</td>
+<td>GATED (C7)</td>
+<td>needs RNN-disruption condition</td>
+</tr>
+<tr>
+<td><strong>A3</strong></td>
+<td>disruption to over-reporting in quiet domains</td>
+<td>GATED (C7)</td>
+<td>needs RNN-disruption condition</td>
+</tr>
+</tbody>
+</table>
+<h3 id="thought-experiment-latent-battery-mixed">Thought-experiment latent battery — mixed</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Test</th>
+<th>Status</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0</strong></td>
+<td>linear probe: h(t) to P's state vars</td>
+<td>RUN</td>
+<td>ridge/OLS from neuron_mods to {mean_speed, abs momentum, entropy}; report R2</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>causal intervention (perturb h, unroll)</td>
+<td>GATED</td>
+<td>CLI cannot inject a latent perturbation mid-run; needs a code hook</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>latent dynamics: power-spectrum match + largest Lyapunov of h(t) vs P's state</td>
+<td>RUN</td>
+<td>Welch PSD of h channels vs matter velocity/entropy series (correlation of spectra); Rosenstein/nearest-neighbor lambda_max for h-series and for a P-state surrogate; compare. This is the thought experiment's "strongest single test" and it runs from data alone</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>symmetry/group covariance</td>
+<td>weak</td>
+<td>particle life has only torus translation/rotation invariance; no gauge group. Optional, low priority — documented as limited value</td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>OOD generalization to P-prime</td>
+<td>RUN</td>
+<td>same seed means identical starting genomes; vary "physics" (force_factor or a matrix rules_option) by small delta; place B[] without retraining; measure degradation vs delta. Degrades smoothly and predictably means learned the <em>law</em>; collapses means memorized the trajectory</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-what-is-actually-runnable-in-one-bounded-pass-default-scope">3. What is actually runnable in one bounded pass (default scope)</h2>
+<p><strong>Runnable now:</strong> E1, E2, E3, E4, E5, E6, J1, J2, A2, L0, L2, L4.
+<strong>Gated (script is ready, blocked on a code change):</strong> D1, D2, A1, A3, L1.</p>
+<p>The script runs the runnable set end-to-end and <em>emits</em> the gated analyses as soon as the corresponding
+fields exist; until then it reports them as <code>SKIPPED (gated: C7/C8/C9)</code> rather than failing.</p>
+<hr />
+<h2 id="4-budget-amp-resource-plan-target-hours-hard-cap-under-1-week">4. Budget &amp; resource plan (target: hours, hard cap under 1 week)</h2>
+<ul>
+<li><strong>Determinism:</strong> same seed + config means identical outputs, so every run is reproducible and idempotent.</li>
+<li><strong>Idempotency / rerun-safe:</strong> a task is <em>done</em> iff <code>manifest.json</code> exists AND <code>telemetry.csv</code> has the
+  expected row count AND the expected number of <code>state_*.pbz</code> exist. Reruns skip done tasks and resume
+  the rest — so a crash or timeout never loses completed work.</li>
+<li><strong>Thread cap (the "50% usage" ask):</strong> the script sets <code>RAYON_NUM_THREADS = max_threads</code> before each
+  launch (default = half of physical cores). Override with <code>--max-threads</code>.</li>
+<li><strong>Calibration:</strong> one short probe run measures frames/sec; the script prints an <em>estimated total wall
+  time</em> for the full task list before committing, and a watchdog stops starting new tasks once the
+  budget (<code>--time-budget-min</code>, default 6 h) is reached. In-flight runs finish (or hit <code>--per-run-timeout-s</code>).</li>
+<li><strong>Defaults chosen to land in hours:</strong> <code>frames=6000</code>, <code>sampling_interval=5</code> (~1200 samples/run, enough
+  for spectra/Lyapunov), <code>num_particles=12000</code>, <code>seeds=1</code> for sweeps (raise with <code>--seeds</code> for variance).</li>
+</ul>
+<p>Rough task count at defaults is about 45-55 runs. At a conservative 300 frames/s that is about 6 min of
+simulation; analysis dominates and is still well under an hour. The budget guard makes the upper bound
+explicit either way.</p>
+<hr />
+<h2 id="5-documented-gaps-amp-caveats-honest-list">5. Documented gaps &amp; caveats (honest list)</h2>
+<ol>
+<li><strong>Gated experiments.</strong> D1, D2, A1, A3, L1 require code changes C7-C10 from theory section 18 that the
+   documented CLI does not expose. They are <em>designed and coded</em> in the script but cannot execute until
+   those hooks exist. This is the largest gap: the theory's <strong>central novel claim</strong> (self-modeling
+   amplifies drives, D1/D2) is exactly what is gated.</li>
+<li><strong>Self-model analog mismatch.</strong> The theory maps the "8-unit RNN" to the self-model. The headless brain
+   is a feed-forward 2-hidden-layer net with delta-rule learning; there is no separate recurrent hidden
+   state to zero out. Even once C7 is added, <em>what</em> gets disrupted must be decided (hidden activations vs.
+   weight updates). Flagged for implementation.</li>
+<li><strong>G(t) is an operational proxy</strong> (section 1 note), not a reimplementation of the original GPU gap pass.</li>
+<li><strong>force_factor assumed to scale pairwise matrix forces</strong> (H3 ablation). If it only scales a subset,
+   H3's "zeroed" condition must be re-verified against the force model. Flagged.</li>
+<li><strong>Single-substrate caveat (theory section 17):</strong> all runs are one CPU/GPU computation. Positive results
+   are <em>necessary</em> evidence for the structural dynamics; <strong>no result here can establish consciousness</strong>.
+   The script's summary states this explicitly and refuses to make that inference.</li>
+<li><strong>Statistical power.</strong> Brain counts are small (default 12 brains, 80 motors). Permutation nulls for A2
+   and seed-level variance are underpowered at <code>seeds=1</code>; raise <code>--seeds</code> (3-5) for the headline tests to
+   get meaningful error bars. Lyapunov/spectral estimates from ~1200 samples are indicative, not definitive.</li>
+<li><strong>H1 is not distinctive</strong> (theory C3): edge-of-chaos also predicts an inverted-U. The script reports
+   H1 but labels the <em>distinctive</em> content as H2/D1/D2/J1/A — consistent with the theory's own framing.</li>
+<li><strong>L3 (symmetry)</strong> has little to bite on in particle life; included only as an optional sanity check.</li>
+</ol>
+<hr />
+<h2 id="6-how-to-run">6. How to run</h2>
+<pre><code>cd SandboxScience/experiments
+# estimate cost first, then run (resumable):
+python3 run_experiments.py --estimate                 # print calibrated total-time estimate, no sim
+python3 run_experiments.py --time-budget-min 360 --max-threads 8
+# analyze-only (after sims already exist):
+python3 run_experiments.py --analyze-only
+# run a single experiment family:
+python3 run_experiments.py --only e1,e2,j1 --seeds 3
+</code></pre>
+<p>Outputs land in <code>SandboxScience/experiments/results/</code>:
+- <code>results/&lt;task_id&gt;/</code> — raw CLI outputs (resumable)
+- <code>results/metrics/*.csv</code> — per-run metric series
+- <code>results/summary.json</code> + <code>results/summary.md</code> — pass/fail table vs. each prediction
+- <code>results/plots/*.png</code> — authority sweeps, trade-off triangle, F-inverted-U, spectra, OOD curve</p></div></div></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>

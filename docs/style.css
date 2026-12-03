@@ -46,3 +46,16 @@ footer{padding:26px 28px;color:var(--mut);font-size:12.5px;border-top:1px solid 
 .lightbox img{max-width:92vw;max-height:92vh;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
 .lb-cap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#cfe0ff;font-size:14px;text-align:center;max-width:80vw}
 .lb-x{position:absolute;top:16px;right:24px;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+.doc-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start;margin-top:8px}
+.toc{position:sticky;top:64px;max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:13px}
+.toc-title{font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-size:11.5px;margin-bottom:8px}
+.toc ol,.toc ul{margin:0;padding-left:18px}
+.toc li{margin:3px 0;line-height:1.35}
+.toc a{color:var(--fg);text-decoration:none;display:block;border-radius:4px;padding:1px 4px}
+.toc a:hover{background:#0e131d;color:var(--acc)}
+.toc .toc-l3{padding-left:16px;color:var(--mut);font-size:12.5px}
+.doc-body h2,.doc-body h3{scroll-margin-top:70px}
+.figure{margin:22px 0;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.figure img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px}
+.figure figcaption{color:var(--mut);font-size:13px;margin-top:10px}
+@media(max-width:900px){.doc-layout{grid-template-columns:1fr}.toc{position:static;max-height:none}}

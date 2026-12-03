@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thought experiment: stabilization &amp; latent-space physics — particle-brain experiments</title>
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<nav class="topnav"><a href="../index.html">🏠 Home</a><a href="../theory/index.html">📚 Theory</a><a href="../analysis/2026-12-01-report.html">📊 Dec 1 report</a><a href="../analysis/index.html">📈 Analysis</a><a href="../design/index.html">🧪 Design</a><a href="../screenshots/index.html">🔦 Screenshots</a><a href="../screenshots/highlights.html">✨ Highlights</a><a href="../data/index.html">🗂️ Data</a><span class="repo"><a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">GitHub ↗</a></span></nav>
+<div class="wrap page"><div class="crumb"><a href="../index.html">Home</a> / <a href="index.html">Theory</a> / Thought experiment: stabilization &amp; latent-space physics</div><h1>Thought experiment: stabilization &amp; latent-space physics</h1><p class="sub">A worked thought experiment on how long a run must be and what the brain's latent space encodes — the conceptual basis for the latent-space battery.</p><div class="doc-layout"><aside><nav class="toc"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#setting-the-stage">Setting the Stage</a></li><li class="toc-l2"><a href="#1-how-long-must-t-be">1. How Long Must t Be?</a></li><li class="toc-l3"><a href="#the-three-clocks">The Three Clocks</a></li><li class="toc-l3"><a href="#why-stabilize-is-ill-defined-here">Why "Stabilize" Is Ill-Defined Here</a></li><li class="toc-l3"><a href="#practical-estimate-order-of-magnitude">Practical Estimate (Order-of-Magnitude)</a></li><li class="toc-l3"><a href="#the-chaos-complication">The Chaos Complication</a></li><li class="toc-l2"><a href="#2-how-would-you-test-if-ps-rules-are-in-bs-latent-space">2. How Would You Test if P's Rules Are in B[]'s Latent Space?</a></li><li class="toc-l3"><a href="#test-battery">Test Battery</a></li><li class="toc-l3"><a href="#a-unified-framework">A Unified Framework</a></li><li class="toc-l3"><a href="#the-key-difficulty">The Key Difficulty</a></li><li class="toc-l2"><a href="#summary">Summary</a></li></ol></nav></aside><div class="doc-body"><h1>Thought Experiment: Stabilization &amp; Latent-Space Physics in B[]</h1>
+<h2 id="setting-the-stage">Setting the Stage</h2>
+<p>Let me make the setup more concrete before answering:</p>
+<ul>
+<li><strong>P</strong> is a particle physics system with N particles, some interaction Hamiltonian H (could be lattice gauge theory, N-body gravity, a plasma, etc.). It has conserved quantities, symmetries, and possibly chaotic regimes.</li>
+<li><strong>B[]</strong> is a population of neural nets, each with <em>sense</em> channels (perceiving local fields/particles) and <em>motor</em> channels (applying forces, emitting/absorbing particles). They're embodied agents inside P, not external observers.</li>
+<li>"Stabilize" needs disambiguation — I'll address both <strong>weight convergence</strong> and <strong>behavioral convergence</strong>.</li>
+</ul>
+<hr />
+<h2 id="1-how-long-must-t-be">1. How Long Must t Be?</h2>
+<p>There's no single answer, but we can decompose the timescale into a hierarchy:</p>
+<h3 id="the-three-clocks">The Three Clocks</h3>
+<table>
+<thead>
+<tr>
+<th>Timescale</th>
+<th>What it governs</th>
+<th>Characteristic scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>τ_phys</strong></td>
+<td>One "step" of P's dynamics (e.g., one lattice update, one orbital period)</td>
+<td>Set by P's fastest mode</td>
+</tr>
+<tr>
+<td><strong>τ_learn</strong></td>
+<td>One gradient step / weight update in B[]</td>
+<td>Set by learning rate × batch size</td>
+</tr>
+<tr>
+<td><strong>τ_converge</strong></td>
+<td>Time for B[]'s behavior to stop changing meaningfully</td>
+<td>The quantity you're asking about</td>
+</tr>
+</tbody>
+</table>
+<p>The ratio <strong>η = τ_learn / τ_phys</strong> is the critical control parameter. If η ≪ 1, each net sees many physics steps per update (slow learner, quasi-static environment). If η ≫ 1, the world changes faster than the net can adapt (frozen or chasing a moving target).</p>
+<h3 id="why-stabilize-is-ill-defined-here">Why "Stabilize" Is Ill-Defined Here</h3>
+<p>For a <em>stationary</em> task (fixed loss landscape), convergence time scales roughly as:</p>
+<p>$$t_{\text{conv}} \sim O!\left(\frac{1}{\mu} \log \frac{1}{\epsilon}\right)$$</p>
+<p>where μ is the strong convexity modulus of the loss. But P is <strong>not stationary from B[]'s perspective</strong> — the agents <em>are part of the system</em>. Their motor outputs perturb P, which changes what they sense next. This creates:</p>
+<ul>
+<li><strong>Non-stationary data distribution</strong>: the "training set" is a trajectory that depends on the learner's own policy.</li>
+<li><strong>Self-consistency requirement</strong>: stable B[] implies a fixed point of the coupled (P + B[]) dynamics, not just a minimum of some loss.</li>
+<li><strong>Population effects</strong>: if B[] members interact with each other through P (e.g., motor particles they emit collide), you get an additional layer of multi-agent non-stationarity.</li>
+</ul>
+<h3 id="practical-estimate-order-of-magnitude">Practical Estimate (Order-of-Magnitude)</h3>
+<p>For the <em>behavioral</em> stabilization (the quantity that matters for your second question):</p>
+<p>$$t_{\text{stab}} \sim O!\left(\frac{\tau_{\text{phys}}}{\eta} \cdot \frac{S(P)}{\kappa(B[])}\right)$$</p>
+<p>where:
+- <strong>S(P)</strong> is a "complexity measure" of P — roughly the number of independent degrees of freedom × interaction range. For a lattice theory with L³ sites and d internal dof, S ~ L³·d. For an N-body system, S ~ N² (pairwise interactions).
+- <strong>κ(B[])</strong> is a "capacity-to-complexity ratio" — total parameters in B[] divided by S(P), weighted by the fraction of those parameters actually coupled to sense/motor channels.</p>
+<p>In practice, for anything resembling real physics:</p>
+<ul>
+<li><strong>Simple P</strong> (few particles, short-range): t_stab ~ 10³–10⁴ physics steps per net, assuming η ~ 0.01–0.1</li>
+<li><strong>Complex P</strong> (lattice gauge, plasma, many-body): t_stab ~ 10⁶–10⁹ physics steps, and the ensemble B[] may never fully stabilize — it reaches a <em>quasi-stationary distribution</em> of behaviors rather than a point</li>
+</ul>
+<p>The diversity in B[] actually <strong>helps</strong> stabilization: different nets explore different regions of policy space, and their collective motor outputs act as a kind of exploration bonus (like population-based training). The ensemble converges to a <em>mixture</em> faster than any single net would converge to a single optimum.</p>
+<h3 id="the-chaos-complication">The Chaos Complication</h3>
+<p>If P has positive Lyapunov exponents (chaotic), the effective data distribution has a <strong>finite correlation time</strong> τ_corr ~ 1/λ_max. Beyond that, trajectories are unpredictable and the "training signal" is effectively noise. This imposes a <strong>lower bound on η</strong>: you need τ_learn &lt; τ_corr or the net can't extract structure. Below that threshold, stabilization is impossible — B[] converges to a <em>stochastic policy</em> rather than a deterministic one.</p>
+<p>So the answer to "how long" is really: <strong>t must exceed the slowest timescale in the coupled (P + B[]) system, which is typically dominated by the learning rate and the Lyapunov time of P, not by the size of B[].</strong></p>
+<hr />
+<h2 id="2-how-would-you-test-if-ps-rules-are-in-bs-latent-space">2. How Would You Test if P's Rules Are in B[]'s Latent Space?</h2>
+<p>This is the more interesting question. "Rules of P" could mean several things at different levels of abstraction:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Example</th>
+<th>What "in latent space" means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kinematic</strong></td>
+<td>Momentum conservation, energy conservation</td>
+<td>Linear functionals of the latent code are conserved along trajectories</td>
+</tr>
+<tr>
+<td><strong>Dynamical</strong></td>
+<td>The specific force law (Coulomb, Yukawa, gravity)</td>
+<td>Latent-space transitions obey the same ODE/flow as P</td>
+</tr>
+<tr>
+<td><strong>Symmetry</strong></td>
+<td>Gauge invariance, Lorentz invariance</td>
+<td>Latent representations transform under the same group action</td>
+</tr>
+<tr>
+<td><strong>Topological</strong></td>
+<td>Phase transitions, defect structures</td>
+<td>Latent space has the same manifold structure / homology as P's state space</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-battery">Test Battery</h3>
+<p><strong>A. Linear Probing (weakest evidence)</strong></p>
+<p>Freeze B[]'s weights at time t_stab. For each net b_i ∈ B[], extract its hidden activations h(t) at each physics step. Train a linear map W_probe such that:</p>
+<p>$$W_{\text{probe}} \cdot h(t) \approx f_{\text{phys}}(t)$$</p>
+<p>where f_phys is a known quantity in P (total energy, momentum component, field strength at a point). If R² &gt; threshold, the rule is <em>represented</em> (at least linearly accessible).</p>
+<ul>
+<li><strong>Strength</strong>: cheap, fast, standard</li>
+<li><strong>Weakness</strong>: only detects linearly-decoded features; a net could encode the same information in a nonlinear way that's invisible to this test</li>
+</ul>
+<p><strong>B. Causal Intervention (stronger evidence)</strong></p>
+<p>Perturb the latent code of b_i at time t: h' = h + δh, where δh is chosen to violate a specific conservation law of P (e.g., inject "momentum" into the latent space). Then unroll b_i's motor output for τ_phys steps and check:</p>
+<ul>
+<li>Does the net <em>correct</em> the perturbation? (It learned the conservation law as a control objective.)</li>
+<li>Does the violation propagate in the way P's dynamics would propagate it? (It learned the causal structure, not just the constraint.)</li>
+</ul>
+<p>This is the "do-operator" test from Pearl's causal hierarchy. A net that merely <em>correlates</em> with P's rules will fail; a net that has <em>internalized</em> them will respond correctly to counterfactual perturbations.</p>
+<p><strong>C. Latent Dynamics Reconstruction (strongest evidence for dynamical laws)</strong></p>
+<p>Extract the sequence of latent codes {h(0), h(1), ..., h(T)} from b_i. Fit a continuous-time model:</p>
+<p>$$\frac{dh}{dt} = F_{\text{latent}}(h; \theta)$$</p>
+<p>Then compare F_latent to P's actual equations of motion (projected onto the manifold that B[]'s latent space occupies). Specifically:</p>
+<ul>
+<li><strong>Spectral test</strong>: Compute the power spectrum of h(t) and compare to the power spectrum of P's state variables. If B[] learned the dynamics, the spectra should match up to a change of coordinates.</li>
+<li><strong>Lyapunov spectrum test</strong>: The largest Lyapunov exponent of F_latent should equal that of P (if B[] tracks the chaotic component).</li>
+<li><strong>Conserved quantity test</strong>: Find functions C(h) such that dC/dt ≈ 0 along latent trajectories, and check they correspond to P's conserved quantities.</li>
+</ul>
+<p><strong>D. Symmetry Group Test</strong></p>
+<p>If P has a known symmetry group G (e.g., SU(3) gauge transformations), check whether B[]'s latent representations transform covariantly under G. Operationally: apply a gauge transformation to P's state, observe how b_i's latent code changes, and verify the transformation matches the expected representation of G.</p>
+<p>A net that has <em>learned</em> gauge invariance will have latent codes that are invariant (or transform in a known way) under gauge transformations. A net that merely memorized a particular gauge choice will not.</p>
+<p><strong>E. Out-of-Distribution Generalization (the gold standard)</strong></p>
+<p>Run P' — a <em>perturbed</em> version of P with slightly different coupling constants, dimensions, or particle content. Place B[] in P' without retraining. If the latent space truly encodes the <em>rules</em> (not just the solutions), then:</p>
+<ul>
+<li>B[] should still exhibit approximately correct behavior in P'</li>
+<li>The degree of degradation should scale predictably with the perturbation size</li>
+<li>The <em>structure</em> of errors should be consistent with "small change in parameters" rather than "completely new problem"</li>
+</ul>
+<p>This is the test that distinguishes "learned the law" from "memorized the trajectory."</p>
+<h3 id="a-unified-framework">A Unified Framework</h3>
+<p>You can think of all these tests as measuring different levels of a hierarchy:</p>
+<pre><code>Level 0: Correlation with P's state        (linear probe)
+Level 1: Causal response to perturbations  (intervention)
+Level 2: Correct dynamical flow            (latent ODE fit)
+Level 3: Correct symmetry structure        (group covariance)
+Level 4: Generalization to P'             (OOD transfer)
+</code></pre>
+<p>Higher levels are strictly stronger evidence. A net passing Level 0 but failing Level 1 has a <em>correlational</em> representation. Passing Level 2 means it has an <em>internal model</em>. Passing Level 4 means it has learned the <em>law</em>, not just the <em>solution</em>.</p>
+<h3 id="the-key-difficulty">The Key Difficulty</h3>
+<p>The hardest part is <strong>identifiability</strong>. B[]'s latent space is a <em>learned</em> coordinate system on P's state space. There are infinitely many coordinate transformations that preserve all the physics (gauge freedom of the representation). So "is the rule in the latent space?" really means "is there a <em>smooth, low-complexity</em> function of the latent code that recovers the rule?" — which is a statement about the <em>geometry</em> of the learned representation, not just its information content.</p>
+<p>This is why the spectral and Lyapunov tests (C) are most informative: they're invariant to reparameterization. If the latent dynamics have the same spectrum as P's dynamics, no coordinate transformation can hide that fact.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How long for stabilization?</td>
+<td>t_stab ~ τ_phys/η × S(P)/κ(B[]), bounded below by the Lyapunov time of P and above by the slowest learning timescale in B[]. For complex P, expect 10⁶+ steps; full convergence may not occur — quasi-stationarity is the realistic endpoint.</td>
+</tr>
+<tr>
+<td>How to test latent-space physics?</td>
+<td>A battery from linear probing → causal intervention → latent ODE reconstruction → symmetry covariance → OOD generalization. The strongest single test is comparing the Lyapunov spectrum of B[]'s latent dynamics to P's: it's reparameterization-invariant and directly measures whether the <em>dynamics</em> (not just the states) are encoded.</td>
+</tr>
+</tbody>
+</table></div></div></div>
+<footer>particle-brain · somatic-coupling experiments · <a href="https://github.com/GentianLine/particle-brain-experiments" target="_blank">source repo ↗</a> · all runs are one computation — no result here establishes consciousness (theory §17)</footer>
+<div id="lb" class="lightbox"><span class="lb-x" onclick="lbc()">×</span><img id="lbimg" alt=""><div class="lb-cap" id="lbcap"></div></div>
+
+<script>
+document.addEventListener('click',function(e){
+  var img=e.target.closest('img[zoom]');if(!img)return;
+  var lb=document.getElementById('lb');var cap=document.getElementById('lbcap');
+  var big=new Image();big.src=img.src;cap.textContent=img.alt||'';
+  document.getElementById('lbimg').src=img.src;
+lb.classList.add('open');
+});
+function lbc(){document.getElementById('lb').classList.remove('open')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbc()});
+</script>
+
+</body></html>
